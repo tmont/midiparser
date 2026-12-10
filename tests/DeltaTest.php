@@ -2,21 +2,21 @@
 
 namespace Tmont\Midi\Tests;
 
-use PHPUnit_Framework_TestCase;
+use PHPUnit\Framework\TestCase;
 use Tmont\Midi\Delta;
 
-class DeltaTest extends PHPUnit_Framework_TestCase {
+class DeltaTest extends TestCase {
 
 	/**
 	 * @var Delta
 	 */
 	private $obj;
 
-	public function setUp() {
+	public function setUp(): void {
 		$this->obj = new Delta(255);
 	}
 
-	public function tearDown() {
+	public function tearDown(): void {
 		$this->obj = null;
 	}
 

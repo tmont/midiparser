@@ -54,13 +54,14 @@ class TrackParser extends Parser {
 	/**
 	 * Constructor
 	 *
-	 * @param EventParser $eventParser
-	 * @param DeltaParser $deltaParser
+	 * @param ?EventParser $eventParser
+	 * @param ?DeltaParser $deltaParser
 	 * @since 1.0
 	 * @uses  setState()
 	 *
 	 */
-	public function __construct(EventParser $eventParser = null, DeltaParser $deltaParser = null) {
+	public function __construct(?EventParser $eventParser = null, ?DeltaParser $deltaParser = null) {
+		parent::__construct();
 		$this->eventParser = $eventParser ?: new EventParser();
 		$this->deltaParser = $deltaParser ?: new DeltaParser();
 		$this->expectedTrackLength = 0;
@@ -95,29 +96,30 @@ class TrackParser extends Parser {
 	/**
 	 * Gets the raw binary track header
 	 *
-	 * @return binary
+	 * @return string Binary string
 	 * @uses  read()
 	 * @uses  TrackHeader::LENGTH
 	 *
 	 * @since 1.0
 	 */
-	protected function getRawTrackHeader() {
+	protected function getRawTrackHeader(): string {
 		return $this->read(TrackHeader::LENGTH, true);
 	}
 
 	/**
 	 * Parses the given track header
 	 *
-	 * @param binary $header
+	 * @param string $header Binary string
 	 * @return TrackHeader
 	 * @throws {@link ParseException} if the header is invalid
 	 * @throws InvalidArgumentException
+	 * @throws ParseException
 	 * @uses  TrackHeader::LENGTH
 	 * @uses  Util::unpack()
 	 *
 	 * @since 1.0
 	 */
-	public function parseTrackHeader($header) {
+	public function parseTrackHeader(string $header): TrackHeader {
 		if (strlen($header) !== TrackHeader::LENGTH) {
 			throw new InvalidArgumentException('Track header must be ' . TrackHeader::LENGTH . ' bytes');
 		}

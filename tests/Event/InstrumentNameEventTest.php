@@ -2,21 +2,18 @@
 
 namespace Tmont\Midi\Tests\Event;
 
-use PHPUnit_Framework_TestCase;
+use PHPUnit\Framework\TestCase;
 use Tmont\Midi\Event\InstrumentNameEvent;
 use Tmont\Midi\Event\MetaEventType;
 
-class InstrumentNameEventTest extends PHPUnit_Framework_TestCase {
-	/**
-	 * @var InstrumentNameEvent
-	 */
-	private $obj;
+class InstrumentNameEventTest extends TestCase {
+	private ?InstrumentNameEvent $obj;
 
-	public function setUp() {
+	public function setUp(): void {
 		$this->obj = new InstrumentNameEvent('yay!');
 	}
 
-	public function tearDown() {
+	public function tearDown(): void {
 		$this->obj = null;
 	}
 
@@ -27,7 +24,4 @@ class InstrumentNameEventTest extends PHPUnit_Framework_TestCase {
 	public function testGetSubtype() {
 		$this->assertSame(MetaEventType::INSTRUMENT_NAME, $this->obj->getSubtype());
 	}
-
 }
-
-?>

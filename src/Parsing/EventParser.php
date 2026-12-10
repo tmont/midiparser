@@ -41,7 +41,7 @@ class EventParser extends Parser {
 	 * @since 1.0
 	 *
 	 */
-	public function __construct(EventFactory $eventFactory = null) {
+	public function __construct(?EventFactory $eventFactory = null) {
 		parent::__construct();
 
 		$this->continuationEvent = null;

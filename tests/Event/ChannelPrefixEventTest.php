@@ -2,20 +2,18 @@
 
 namespace Tmont\Midi\Tests\Event;
 
+use PHPUnit\Framework\TestCase;
 use Tmont\Midi\Event\ChannelPrefixEvent;
 use Tmont\Midi\Event\MetaEventType;
 
-class ChannelPrefixEventTest extends \PHPUnit_Framework_TestCase {
-	/**
-	 * @var ChannelPrefixEvent
-	 */
-	private $obj;
+class ChannelPrefixEventTest extends TestCase {
+	private ?ChannelPrefixEvent $obj;
 
-	public function setUp() {
+	public function setUp(): void {
 		$this->obj = new ChannelPrefixEvent(7);
 	}
 
-	public function tearDown() {
+	public function tearDown(): void {
 		$this->obj = null;
 	}
 
@@ -26,7 +24,4 @@ class ChannelPrefixEventTest extends \PHPUnit_Framework_TestCase {
 	public function testGetSubtype() {
 		$this->assertSame(MetaEventType::CHANNEL_PREFIX, $this->obj->getSubtype());
 	}
-
 }
-
-?>

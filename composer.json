@@ -17,14 +17,19 @@
 	},
 
 	"require-dev": {
-		"phpunit/phpunit": "3.7.*",
-		"phpdocumentor/phpdocumentor": "2.*",
+		"phpunit/phpunit": "13.5.2",
 		"pdepend/pdepend": "1.1.0"
 	},
 
 	"autoload": {
 		"psr-4": {
-			"Tmont\\Midi\\": "src/"
+			"Tmont\\Midi\\": "src/",
+			"Tmont\\Midi\\Tests\\": "tests/"
 		}
+	},
+
+	"scripts": {
+		"test": "vendor/bin/phpunit --no-coverage",
+		"coverage": "XDEBUG_MODE=coverage vendor/bin/phpunit"
 	}
 }

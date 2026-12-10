@@ -46,7 +46,7 @@ class HtmlPostProcessor implements PostProcessor {
 	 * @since 1.0
 	 *
 	 */
-	public function setParameter($key, $value) {
+	public function setParameter($key, $value): void {
 		if (array_key_exists($key, $this->params)) {
 			$this->params[$key] = $value;
 		}
@@ -70,9 +70,9 @@ class HtmlPostProcessor implements PostProcessor {
 	 * @uses  copyFile()
 	 */
 	public function execute() {
-		$target = $this->params['target'];
-		$numItems = $this->params['items'];
-		$isMultiFile = (bool)$this->params['multi_file'];
+		$target = $this->params['target'] ?? '';
+		$numItems = $this->params['items'] ?? '';
+		$isMultiFile = (bool)($this->params['multi_file'] ?? false);
 
 		$dir = dirname(__FILE__) . '/_html';
 

@@ -2,60 +2,55 @@
 
 namespace Tmont\Midi\Tests\Reporting;
 
-use PHPUnit_Framework_TestCase;
+use PHPUnit\Framework\TestCase;
 use Tmont\Midi\Delta;
+use Tmont\Midi\Event;
+use Tmont\Midi\FileHeader;
+use Tmont\Midi\Parsing\Parser;
+use Tmont\Midi\Reporting\PostProcessor;
 use Tmont\Midi\Reporting\Printer;
 use Tmont\Midi\Reporting\Formatter;
+use Tmont\Midi\TrackHeader;
 
-class PrinterTest extends PHPUnit_Framework_TestCase {
-	/**
-	 * @var Printer
-	 */
-	private $obj;
-
-	public function tearDown() {
-		$this->obj = null;
-	}
-
+class PrinterTest extends TestCase {
 	public function testPrintAll() {
-		$this->obj = $this->getMock(
-			'Tmont\Midi\Reporting\Printer',
-			array('printNext', 'doPostProcessing'),
-			array(new Formatter(), $this->getMock('Tmont\Midi\Parsing\Parser', array('parse')))
-		);
+		$printer = $this->getMockBuilder(Printer::class)
+			->onlyMethods([ 'printNext', 'doPostProcessing' ])
+			->setConstructorArgs([ new Formatter(), $this->createStub(Parser::class) ])
+			->getMock();
 
-		$this->obj->expects($this->exactly(2))
+		$printer->expects($this->exactly(2))
 			->method('printNext')
-			->will($this->onConsecutiveCalls(true, false));
-		$this->obj->expects($this->once())
+			->willReturnOnConsecutiveCalls(true, false);
+		$printer->expects($this->once())
 			->method('doPostProcessing')
 			->with(array('foo' => 'bar'));
 
-		$this->obj->setParameter('foo', 'bar');
-		$this->obj->printAll();
+		$printer->setParameter('foo', 'bar');
+		$printer->printAll();
 	}
 
 	public function testDoPostProcessing() {
-		$processor = $this->getMock('Tmont\Midi\Reporting\PostProcessor', array('setParameter', 'execute'));
+		$processor = $this->createPartialMock(PostProcessor::class, array('setParameter', 'execute'));
 		$processor->expects($this->once())
 			->method('setParameter')
 			->with('foo', 'bar');
 		$processor->expects($this->once())
 			->method('execute');
 
-		$formatter = $this->getMock('Tmont\Midi\Reporting\Formatter', array('getPostProcessor'));
+		$formatter = $this->createPartialMock(Formatter::class, array('getPostProcessor'));
 		$formatter->expects($this->once())
 			->method('getPostProcessor')
-			->will($this->returnValue($processor));
+			->willReturn($processor);
 
-		$this->obj = new Printer($formatter, $this->getMock('Tmont\Midi\Parsing\Parser', array('parse')));
-		$this->obj->doPostProcessing(array('foo' => 'bar'));
+		$printer = new Printer($formatter, $this->createStub(Parser::class));
+		$printer->doPostProcessing(array('foo' => 'bar'));
 	}
 
 	public function testPrintEvent() {
-		$event = $this->getMock('Tmont\Midi\Event', array('getType', 'getLength', 'toBinary', '__toString', 'getData'));
+		$event = $this->createStub(Event::class);
 
-		$formatter = $this->getMock('Tmont\Midi\Reporting\Formatter', array('beforeEvent', 'formatEvent', 'afterEvent', 'beforeChunk', 'afterChunk'));
+		$formatter = $this->createPartialMock(Formatter::class, array('beforeEvent', 'formatEvent', 'afterEvent', 'beforeChunk', 'afterChunk'));
 		$formatter->expects($this->once())
 			->method('beforeChunk')
 			->with($event);
@@ -70,19 +65,18 @@ class PrinterTest extends PHPUnit_Framework_TestCase {
 			->method('afterChunk')
 			->with($event);
 
-		$parser = $this->getMock('Tmont\Midi\Parsing\Parser', array('parse'));
+		$parser = $this->createPartialMock(Parser::class, array('parse'));
 		$parser->expects($this->once())
 			->method('parse')
-			->will($this->returnValue($event));
+			->willReturn($event);
 
-		$this->obj = new Printer($formatter, $parser);
-		$this->obj->printNext();
+		(new Printer($formatter, $parser))->printNext();
 	}
 
 	public function testPrintDelta() {
 		$delta = new Delta(100);
 
-		$formatter = $this->getMock('Tmont\Midi\Reporting\Formatter', array('beforeDelta', 'formatDelta', 'afterDelta', 'beforeChunk', 'afterChunk'));
+		$formatter = $this->createPartialMock(Formatter::class, array('beforeDelta', 'formatDelta', 'afterDelta', 'beforeChunk', 'afterChunk'));
 		$formatter->expects($this->once())
 			->method('beforeChunk')
 			->with($delta);
@@ -97,22 +91,21 @@ class PrinterTest extends PHPUnit_Framework_TestCase {
 			->method('afterChunk')
 			->with($delta);
 
-		$parser = $this->getMock('Tmont\Midi\Parsing\Parser', array('parse'));
+		$parser = $this->createPartialMock(Parser::class, array('parse'));
 		$parser->expects($this->once())
 			->method('parse')
-			->will($this->returnValue($delta));
+			->willReturn($delta);
 
-		$this->obj = new Printer($formatter, $parser);
-		$this->obj->printNext();
+		(new Printer($formatter, $parser))->printNext();
 	}
 
 	public function testPrintTrackHeaderWithSizeGreaterThanZero() {
-		$trackHeader = $this->getMock('Tmont\Midi\TrackHeader', array('getSize'), array(), '', false);
+		$trackHeader = $this->createPartialMock(TrackHeader::class, array('getSize'));
 		$trackHeader->expects($this->once())
 			->method('getSize')
-			->will($this->returnValue(10));
+			->willReturn(10);
 
-		$formatter = $this->getMock('Tmont\Midi\Reporting\Formatter', array('beforeChunk', 'afterChunk', 'afterTrack', 'beforeTrack', 'beforeTrackHeader', 'formatTrackHeader', 'afterTrackHeader'));
+		$formatter = $this->createPartialMock(Formatter::class, array('beforeChunk', 'afterChunk', 'afterTrack', 'beforeTrack', 'beforeTrackHeader', 'formatTrackHeader', 'afterTrackHeader'));
 		$formatter->expects($this->once())
 			->method('beforeChunk')
 			->with($trackHeader);
@@ -131,26 +124,29 @@ class PrinterTest extends PHPUnit_Framework_TestCase {
 			->method('afterChunk')
 			->with($trackHeader);
 
-		$parser = $this->getMock('Tmont\Midi\Parsing\Parser', array('parse'));
+		$parser = $this->createPartialMock(Parser::class, array('parse'));
 		$parser->expects($this->once())
 			->method('parse')
-			->will($this->returnValue($trackHeader));
+			->willReturn($trackHeader);
 
-		$this->obj = $this->getMock('Tmont\Midi\Reporting\Printer', array('isParsingTrack'), array($formatter, $parser));
-		$this->obj->expects($this->once())
+		$printer = $this->getMockBuilder(Printer::class)
+			->onlyMethods([ 'isParsingTrack' ])
+			->setConstructorArgs([ $formatter, $parser ])
+			->getMock();
+		$printer->expects($this->once())
 			->method('isParsingTrack')
-			->will($this->returnValue(true));
+			->willReturn(true);
 
-		$this->obj->printNext();
+		$printer->printNext();
 	}
 
 	public function testPrintTrackHeaderWithSizeEqualToZero() {
-		$trackHeader = $this->getMock('Tmont\Midi\TrackHeader', array('getSize'), array(), '', false);
+		$trackHeader = $this->createPartialMock(TrackHeader::class, array('getSize'));
 		$trackHeader->expects($this->once())
 			->method('getSize')
-			->will($this->returnValue(0));
+			->willReturn(0);
 
-		$formatter = $this->getMock('Tmont\Midi\Reporting\Formatter', array('beforeChunk', 'afterChunk', 'afterTrack', 'beforeTrack', 'beforeTrackHeader', 'formatTrackHeader', 'afterTrackHeader'));
+		$formatter = $this->createPartialMock(Formatter::class, array('beforeChunk', 'afterChunk', 'afterTrack', 'beforeTrack', 'beforeTrackHeader', 'formatTrackHeader', 'afterTrackHeader'));
 		$formatter->expects($this->once())
 			->method('beforeChunk')
 			->with($trackHeader);
@@ -169,20 +165,20 @@ class PrinterTest extends PHPUnit_Framework_TestCase {
 			->method('afterChunk')
 			->with($trackHeader);
 
-		$parser = $this->getMock('Tmont\Midi\Parsing\Parser', array('parse'));
+		$parser = $this->createPartialMock(Parser::class, array('parse'));
 		$parser->expects($this->once())
 			->method('parse')
-			->will($this->returnValue($trackHeader));
+			->willReturn($trackHeader);
 
-		$this->obj = new Printer($formatter, $parser);
-		$this->obj->printNext();
-		$this->assertFalse($this->obj->isParsingTrack());
+		$printer = new Printer($formatter, $parser);
+		$printer->printNext();
+		$this->assertFalse($printer->isParsingTrack());
 	}
 
 	public function testPrintFileHeader() {
-		$fileHeader = $this->getMock('Tmont\Midi\FileHeader', array(), array(), '', false);
+		$fileHeader = $this->createStub(FileHeader::class);
 
-		$formatter = $this->getMock('Tmont\Midi\Reporting\Formatter', array('beforeChunk', 'afterChunk', 'beforeFile', 'beforeFileHeader', 'formatFileHeader', 'afterFileHeader'));
+		$formatter = $this->createPartialMock(Formatter::class, array('beforeChunk', 'afterChunk', 'beforeFile', 'beforeFileHeader', 'formatFileHeader', 'afterFileHeader'));
 		$formatter->expects($this->once())
 			->method('beforeChunk')
 			->with($fileHeader);
@@ -200,17 +196,16 @@ class PrinterTest extends PHPUnit_Framework_TestCase {
 			->with($fileHeader);
 
 
-		$parser = $this->getMock('Tmont\Midi\Parsing\Parser', array('parse'));
+		$parser = $this->createPartialMock(Parser::class, array('parse'));
 		$parser->expects($this->once())
 			->method('parse')
-			->will($this->returnValue($fileHeader));
+			->willReturn($fileHeader);
 
-		$this->obj = new Printer($formatter, $parser);
-		$this->obj->printNext();
+		(new Printer($formatter, $parser))->printNext();
 	}
 
 	public function testPrintEofWhileNotParsingTrack() {
-		$formatter = $this->getMock('Tmont\Midi\Reporting\Formatter', array('beforeChunk', 'afterChunk', 'afterTrack', 'afterFile'));
+		$formatter = $this->createPartialMock(Formatter::class, array('beforeChunk', 'afterChunk', 'afterTrack', 'afterFile'));
 		$formatter->expects($this->never())
 			->method('beforeChunk');
 		$formatter->expects($this->never())
@@ -220,18 +215,18 @@ class PrinterTest extends PHPUnit_Framework_TestCase {
 		$formatter->expects($this->once())
 			->method('afterFile');
 
-		$parser = $this->getMock('Tmont\Midi\Parsing\Parser', array('parse'));
+		$parser = $this->createPartialMock(Parser::class, array('parse'));
 		$parser->expects($this->once())
 			->method('parse')
-			->will($this->returnValue(null));
+			->willReturn(null);
 
-		$this->obj = new Printer($formatter, $parser);
-		$this->obj->printNext();
-		$this->assertFalse($this->obj->isParsingTrack());
+		$printer = new Printer($formatter, $parser);
+		$printer->printNext();
+		$this->assertFalse($printer->isParsingTrack());
 	}
 
 	public function testPrintEofWhileParsingTrack() {
-		$formatter = $this->getMock('Tmont\Midi\Reporting\Formatter', array('beforeChunk', 'afterChunk', 'afterTrack', 'afterFile'));
+		$formatter = $this->createPartialMock(Formatter::class, array('beforeChunk', 'afterChunk', 'afterTrack', 'afterFile'));
 		$formatter->expects($this->never())
 			->method('beforeChunk');
 		$formatter->expects($this->never())
@@ -241,19 +236,19 @@ class PrinterTest extends PHPUnit_Framework_TestCase {
 		$formatter->expects($this->once())
 			->method('afterFile');
 
-		$parser = $this->getMock('Tmont\Midi\Parsing\Parser', array('parse'));
+		$parser = $this->createPartialMock(Parser::class, array('parse'));
 		$parser->expects($this->once())
 			->method('parse')
-			->will($this->returnValue(null));
+			->willReturn(null);
 
-		$this->obj = $this->getMock('Tmont\Midi\Reporting\Printer', array('isParsingTrack'), array($formatter, $parser));
-		$this->obj->expects($this->once())
+		$printer = $this->getMockBuilder(Printer::class)
+			->onlyMethods([ 'isParsingTrack' ])
+			->setConstructorArgs([ $formatter, $parser ])
+			->getMock();
+		$printer->expects($this->once())
 			->method('isParsingTrack')
-			->will($this->returnValue(true));
+			->willReturn(true);
 
-		$this->obj->printNext();
+		$printer->printNext();
 	}
-
 }
-
-?>

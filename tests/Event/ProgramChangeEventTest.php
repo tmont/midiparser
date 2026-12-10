@@ -2,22 +2,19 @@
 
 namespace Tmont\Midi\Tests\Event;
 
-use PHPUnit_Framework_TestCase;
+use PHPUnit\Framework\TestCase;
 use Tmont\Midi\Event\EventType;
 use Tmont\Midi\Event\ProgramChangeEvent;
 use Tmont\Midi\Util\Instrument;
 
-class ProgramChangeEventTest extends PHPUnit_Framework_TestCase {
-	/**
-	 * @var ProgramChangeEvent
-	 */
-	private $obj;
+class ProgramChangeEventTest extends TestCase {
+	private ?ProgramChangeEvent $obj;
 
-	public function setUp() {
+	public function setUp(): void {
 		$this->obj = new ProgramChangeEvent(1, Instrument::HonkyTonk);
 	}
 
-	public function tearDown() {
+	public function tearDown(): void {
 		$this->obj = null;
 	}
 
@@ -36,7 +33,4 @@ class ProgramChangeEventTest extends PHPUnit_Framework_TestCase {
 	public function testToBinary() {
 		$this->assertEquals(pack('C2', 0xC1, Instrument::HonkyTonk), $this->obj->toBinary());
 	}
-
 }
-
-?>

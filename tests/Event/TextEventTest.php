@@ -2,21 +2,18 @@
 
 namespace Tmont\Midi\Tests\Event;
 
-use PHPUnit_Framework_TestCase;
+use PHPUnit\Framework\TestCase;
 use Tmont\Midi\Event\MetaEventType;
 use Tmont\Midi\Event\TextEvent;
 
-class TextEventTest extends PHPUnit_Framework_TestCase {
-	/**
-	 * @var TextEvent
-	 */
-	private $obj;
+class TextEventTest extends TestCase {
+	private ?TextEvent $obj;
 
-	public function setUp() {
+	public function setUp(): void {
 		$this->obj = new TextEvent('foobar!');
 	}
 
-	public function tearDown() {
+	public function tearDown(): void {
 		$this->obj = null;
 	}
 
@@ -27,7 +24,4 @@ class TextEventTest extends PHPUnit_Framework_TestCase {
 	public function testGetSubtype() {
 		$this->assertSame(MetaEventType::TEXT_EVENT, $this->obj->getSubtype());
 	}
-
 }
-
-?>

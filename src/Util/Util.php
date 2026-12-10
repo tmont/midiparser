@@ -39,7 +39,7 @@ class Util {
 	/**
 	 * Unpacks a binary string into an array
 	 *
-	 * @param binary $byteSequence
+	 * @param string $byteSequence
 	 * @param string $limit An integer or "*"
 	 * @return array A zero-indexed array
 	 * @since 1.0
@@ -53,7 +53,7 @@ class Util {
 	 * Packs 8-bit integers into a binary string, ignoring null values
 	 *
 	 * @param int $ascii,... 8-bit unsigned integer
-	 * @return binary
+	 * @return string
 	 * @since 1.0
 	 *
 	 */
@@ -116,7 +116,7 @@ class Util {
 	/**
 	 * Converts a binary (e.g. packed) byte sequence into a hexadecimal string
 	 *
-	 * @param binary $byteSequence
+	 * @param string $byteSequence
 	 * @return array Each element is a hex string
 	 * @uses  unpack()
 	 *

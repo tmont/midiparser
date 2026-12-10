@@ -43,5 +43,8 @@ If you want more control over the data, you can use the parser directly. See the
 composer install
 
 # run tests
-vendor/bin/phpunit
+composer run test
+
+# with coverage
+composer run coverage
  ```

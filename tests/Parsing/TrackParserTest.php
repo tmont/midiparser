@@ -2,22 +2,28 @@
 
 namespace Tmont\Midi\Tests\Parsing;
 
-use PHPUnit_Framework_TestCase;
+use InvalidArgumentException;
+use PHPUnit\Framework\TestCase;
+use SplTempFileObject;
+use Tmont\Midi\Chunk;
+use Tmont\Midi\Delta;
+use Tmont\Midi\Event\EndOfTrackEvent;
+use Tmont\Midi\Parsing\DeltaParser;
+use Tmont\Midi\Parsing\EventParser;
+use Tmont\Midi\Parsing\ParseException;
+use Tmont\Midi\Parsing\StateException;
 use Tmont\Midi\Parsing\TrackParser;
 use Tmont\Midi\Parsing\ParseState;
 use Tmont\Midi\TrackHeader;
 
-class TrackParserTest extends PHPUnit_Framework_TestCase {
-	/**
-	 * @var TrackParser
-	 */
-	private $obj;
+class TrackParserTest extends TestCase {
+	private ?TrackParser $obj;
 
-	public function setUp() {
+	public function setUp(): void {
 		$this->obj = new TrackParser();
 	}
 
-	public function tearDown() {
+	public function tearDown(): void {
 		$this->obj = null;
 	}
 
@@ -27,14 +33,13 @@ class TrackParserTest extends PHPUnit_Framework_TestCase {
 	}
 
 	public function testAfterSetFile() {
-		//see http://www.phpunit.de/ticket/1046 for why we're mocking fgets() for no reason
-		$file = $this->getMock('SplTempFileObject', array('fgets'));
-		$deltaParser = $this->getMock('Tmont\Midi\Parsing\DeltaParser', array('setFile'), array(), '', false);
+		$file = $this->createStub(SplTempFileObject::class);
+		$deltaParser = $this->createPartialMock(DeltaParser::class, array('setFile'));
 		$deltaParser->expects($this->once())
 			->method('setFile')
 			->with($file);
 
-		$eventParser = $this->getMock('Tmont\Midi\Parsing\EventParser', array('setFile'), array(), '', false);
+		$eventParser = $this->createPartialMock(EventParser::class, array('setFile'));
 		$eventParser->expects($this->once())
 			->method('setFile')
 			->with($file);
@@ -49,12 +54,11 @@ class TrackParserTest extends PHPUnit_Framework_TestCase {
 
 		$chunk = $this->obj->parseTrackHeader($header);
 
-		$this->assertInstanceOf('Tmont\Midi\TrackHeader', $chunk);
 		$this->assertEquals(5, $chunk->getSize());
 	}
 
 	public function testParseTrackHeaderWithInvalidHeaderLength() {
-		$this->setExpectedException('InvalidArgumentException');
+		$this->expectException(InvalidArgumentException::class);
 		$this->obj->parseTrackHeader('foo');
 	}
 
@@ -62,31 +66,32 @@ class TrackParserTest extends PHPUnit_Framework_TestCase {
 		$header = pack('C4', 0x4D, 0x54, 0x72, 0x6C);
 		$header .= pack('C4', 0x00, 0x00, 0x00, 0x05);
 
-		$this->setExpectedException('Tmont\Midi\Parsing\ParseException', 'Invalid track header, expected [4D 54 72 6B]');
+		$this->expectException(ParseException::class);
+		$this->expectExceptionMessageIs('Invalid track header, expected [4D 54 72 6B]');
 		$this->obj->parseTrackHeader($header);
 	}
 
 	public function testParseWhileInTrackHeaderState() {
-		$expectedChunk = $this->getMock('Tmont\Midi\TrackHeader', array('getSize'), array(), '', false);
+		$expectedChunk = $this->createPartialMock(TrackHeader::class, array('getSize'));
 		$expectedChunk->expects($this->once())
 			->method('getSize')
-			->will($this->returnValue(10));
+			->willReturn(10);
 
-		$this->obj = $this->getMock('Tmont\Midi\Parsing\TrackParser', array('getState', 'setState', 'parseTrackHeader', 'read'));
+		$this->obj = $this->createPartialMock(TrackParser::class, array('getState', 'setState', 'parseTrackHeader', 'read'));
 		$this->obj->expects($this->once())
 			->method('getState')
-			->will($this->returnValue(ParseState::TRACK_HEADER));
+			->willReturn(ParseState::TRACK_HEADER);
 		$this->obj->expects($this->once())
 			->method('setState')
 			->with(ParseState::DELTA);
 		$this->obj->expects($this->once())
 			->method('parseTrackHeader')
 			->with('foo')
-			->will($this->returnValue($expectedChunk));
+			->willReturn($expectedChunk);
 		$this->obj->expects($this->once())
 			->method('read')
 			->with(TrackHeader::LENGTH, true)
-			->will($this->returnValue('foo'));
+			->willReturn('foo');
 
 		$chunk = $this->obj->parse();
 
@@ -94,20 +99,23 @@ class TrackParserTest extends PHPUnit_Framework_TestCase {
 	}
 
 	public function testParseWhileInDeltaState() {
-		$expectedChunk = $this->getMock('Tmont\Midi\Delta', array('getLength'), array(), '', false);
+		$expectedChunk = $this->createPartialMock(Delta::class, array('getLength'));
 		$expectedChunk->expects($this->once())
 			->method('getLength')
-			->will($this->returnValue(10));
+			->willReturn(10);
 
-		$deltaParser = $this->getMock('Tmont\Midi\Parsing\DeltaParser', array('parse'), array(), '', false);
+		$deltaParser = $this->createPartialMock(DeltaParser::class, array('parse'));
 		$deltaParser->expects($this->once())
 			->method('parse')
-			->will($this->returnValue($expectedChunk));
+			->willReturn($expectedChunk);
 
-		$this->obj = $this->getMock('Tmont\Midi\Parsing\TrackParser', array('getState', 'setState', 'checkTrackLength'), array(null, $deltaParser));
+		$this->obj = $this->getMockBuilder(TrackParser::class)
+			->onlyMethods([ 'getState', 'setState', 'checkTrackLength' ])
+			->setConstructorArgs([ null, $deltaParser ])
+			->getMock();
 		$this->obj->expects($this->once())
 			->method('getState')
-			->will($this->returnValue(ParseState::DELTA));
+			->willReturn(ParseState::DELTA);
 		$this->obj->expects($this->once())
 			->method('setState')
 			->with(ParseState::EVENT);
@@ -120,78 +128,87 @@ class TrackParserTest extends PHPUnit_Framework_TestCase {
 	}
 
 	public function testParseWithExceedingTrackLength() {
-		$expectedChunk = $this->getMock('Tmont\Midi\Chunk', array('getLength', 'getData', '__toString', 'toBinary'), array(), '', false);
+		$expectedChunk = $this->createPartialMock(Chunk::class, array('getLength', 'getData', '__toString', 'toBinary'));
 		$expectedChunk->expects($this->once())
 			->method('getLength')
-			->will($this->returnValue(10));
+			->willReturn(10);
 
-		$eventParser = $this->getMock('Tmont\Midi\Parsing\EventParser', array('parse'), array(), '', false);
+		$eventParser = $this->createPartialMock(EventParser::class, array('parse'));
 		$eventParser->expects($this->once())
 			->method('parse')
-			->will($this->returnValue($expectedChunk));
+			->willReturn($expectedChunk);
 
-		$this->obj = $this->getMock('Tmont\Midi\Parsing\TrackParser', array('getState', 'getExpectedTrackLength', 'getParsedTrackLength'), array($eventParser));
+		$this->obj = $this->getMockBuilder(TrackParser::class)
+			->onlyMethods(['getState', 'getExpectedTrackLength', 'getParsedTrackLength'])
+			->setConstructorArgs([$eventParser])
+			->getMock();
 		$this->obj->expects($this->once())
 			->method('getState')
-			->will($this->returnValue(ParseState::EVENT));
+			->willReturn(ParseState::EVENT);
 		$this->obj->expects($this->once())
 			->method('getExpectedTrackLength')
-			->will($this->returnValue(10));
+			->willReturn(10);
 		$this->obj->expects($this->once())
 			->method('getParsedTrackLength')
-			->will($this->returnValue(11));
+			->willReturn(11);
 
-		$this->setExpectedException('Tmont\Midi\Parsing\ParseException', 'Track data exceeds expected length (11/10)');
+		$this->expectException(ParseException::class);
+		$this->expectExceptionMessageIs('Track data exceeds expected length (11/10)');
 		$this->obj->parse();
 	}
 
 	public function testParseWhileInEventState1() {
-		$expectedChunk = $this->getMock('Tmont\Midi\Chunk', array('getLength', 'getData', '__toString', 'toBinary'), array(), '', false);
+		$expectedChunk = $this->createPartialMock(Chunk::class, array('getLength', 'getData', '__toString', 'toBinary'));
 		$expectedChunk->expects($this->once())
 			->method('getLength')
-			->will($this->returnValue(10));
+			->willReturn(10);
 
-		$eventParser = $this->getMock('Tmont\Midi\Parsing\EventParser', array('parse'), array(), '', false);
+		$eventParser = $this->createPartialMock(EventParser::class, array('parse'));
 		$eventParser->expects($this->once())
 			->method('parse')
-			->will($this->returnValue($expectedChunk));
+			->willReturn($expectedChunk);
 
-
-		$this->obj = $this->getMock('Tmont\Midi\Parsing\TrackParser', array('getState', 'setState', 'getExpectedTrackLength', 'getParsedTrackLength'), array($eventParser));
+		$this->obj = $this->getMockBuilder(TrackParser::class)
+			->onlyMethods(['getState', 'setState', 'getExpectedTrackLength', 'getParsedTrackLength'])
+			->setConstructorArgs([$eventParser])
+			->getMock();
 		$this->obj->expects($this->once())
 			->method('getState')
-			->will($this->returnValue(ParseState::EVENT));
+			->willReturn(ParseState::EVENT);
 		$this->obj->expects($this->once())
 			->method('setState')
 			->with(ParseState::DELTA);
 
 		//not necessary, but gets coverage on checkTrackLength()
-		$this->obj->expects($this->any())
+		$this->obj->expects($this->exactly(2))
 			->method('getExpectedTrackLength')
-			->will($this->returnValue(10));
-		$this->obj->expects($this->any())
+			->willReturn(10);
+		$this->obj->expects($this->exactly(2))
 			->method('getParsedTrackLength')
-			->will($this->returnValue(1));
+			->willReturn(1);
 
 		$this->assertEquals($expectedChunk, $this->obj->parse());
 	}
 
 	public function testParseWhileInEventStateWithValidEndOfTrack() {
-		$expectedChunk = $this->getMock('Tmont\Midi\Event\EndOfTrackEvent', array('getLength'), array(), '', false);
+		$expectedChunk = $this->createPartialMock(EndOfTrackEvent::class, array('getLength'));
 		$expectedChunk->expects($this->once())
 			->method('getLength')
-			->will($this->returnValue(10));
+			->willReturn(10);
 
-		$eventParser = $this->getMock('Tmont\Midi\Parsing\EventParser', array('parse'), array(), '', false);
+		$eventParser = $this->createPartialMock(EventParser::class, array('parse'));
 		$eventParser->expects($this->once())
 			->method('parse')
-			->will($this->returnValue($expectedChunk));
+			->willReturn($expectedChunk);
 
 
-		$this->obj = $this->getMock('Tmont\Midi\Parsing\TrackParser', array('getState', 'setState', 'checkTrackLength', 'getExpectedTrackLength', 'getParsedTrackLength'), array($eventParser));
+		$this->obj = $this->getMockBuilder(TrackParser::class)
+			->onlyMethods([ 'getState', 'setState', 'checkTrackLength', 'getExpectedTrackLength', 'getParsedTrackLength' ])
+			->setConstructorArgs( [$eventParser ])
+			->getMock();
 		$this->obj->expects($this->once())
 			->method('getState')
-			->will($this->returnValue(ParseState::EVENT));
+			->willReturn(ParseState::EVENT);
 		$this->obj->expects($this->once())
 			->method('setState')
 			->with(ParseState::TRACK_HEADER);
@@ -201,63 +218,64 @@ class TrackParserTest extends PHPUnit_Framework_TestCase {
 			->with(10);
 
 		//simulate end of track
-		$this->obj->expects($this->any())
+		$this->obj->expects($this->once())
 			->method('getParsedTrackLength')
-			->will($this->returnValue(10));
-		$this->obj->expects($this->any())
+			->willReturn(10);
+		$this->obj->expects($this->once())
 			->method('getExpectedTrackLength')
-			->will($this->returnValue(10));
+			->willReturn(10);
 
 		$this->assertEquals($expectedChunk, $this->obj->parse());
 	}
 
 	public function testParseWhileInEventStateWithInvalidEndOfTrack() {
-		$expectedChunk = $this->getMock('Tmont\Midi\Chunk', array('getLength', 'toBinary', 'getData', '__toString'), array(), '', false);
+		$expectedChunk = $this->createPartialMock(Chunk::class, array('getLength', 'toBinary', 'getData', '__toString'));
 		$expectedChunk->expects($this->once())
 			->method('getLength')
-			->will($this->returnValue(10));
+			->willReturn(10);
 
-		$eventParser = $this->getMock('Tmont\Midi\Parsing\EventParser', array('parse'), array(), '', false);
+		$eventParser = $this->createPartialMock(EventParser::class, array('parse'));
 		$eventParser->expects($this->once())
 			->method('parse')
-			->will($this->returnValue($expectedChunk));
+			->willReturn($expectedChunk);
 
-
-		$this->obj = $this->getMock('Tmont\Midi\Parsing\TrackParser', array('getState', 'checkTrackLength', 'getExpectedTrackLength', 'getParsedTrackLength'), array($eventParser));
+		$this->obj = $this->getMockBuilder(TrackParser::class)
+			->onlyMethods(['getState', 'checkTrackLength', 'getExpectedTrackLength', 'getParsedTrackLength'])
+			->setConstructorArgs([ $eventParser ])
+			->getMock();
 		$this->obj->expects($this->once())
 			->method('getState')
-			->will($this->returnValue(ParseState::EVENT));
+			->willReturn(ParseState::EVENT);
 
 		$this->obj->expects($this->once())
 			->method('checkTrackLength')
 			->with(10);
 
 		//simulate end of track
-		$this->obj->expects($this->any())
+		$this->obj->expects($this->once())
 			->method('getParsedTrackLength')
-			->will($this->returnValue(10));
-		$this->obj->expects($this->any())
+			->willReturn(10);
+		$this->obj->expects($this->once())
 			->method('getExpectedTrackLength')
-			->will($this->returnValue(10));
+			->willReturn(10);
 
-		$this->setExpectedException('Tmont\Midi\Parsing\ParseException', 'Expected end of track');
+		$this->expectException(ParseException::class);
+		$this->expectExceptionMessageIs('Expected end of track');
 		$this->obj->parse();
 	}
 
 	public function testParseWhileInInvalidState() {
-		$this->obj = $this->getMock('Tmont\Midi\Parsing\TrackParser', array('getState'));
+		$this->obj = $this->createPartialMock(TrackParser::class, array('getState'));
 		$this->obj->expects($this->once())
 			->method('getState')
-			->will($this->returnValue(-1));
+			->willReturn(-1);
 
-		$this->setExpectedException('Tmont\Midi\Parsing\StateException', 'Invalid state: -1');
+		$this->expectException(StateException::class);
+		$this->expectExceptionMessageIs('Invalid state: -1');
 		$this->obj->parse();
 	}
 
 	public function testDefaultState() {
 		$this->assertEquals(ParseState::TRACK_HEADER, $this->obj->getState());
 	}
-
 }
-
-?>

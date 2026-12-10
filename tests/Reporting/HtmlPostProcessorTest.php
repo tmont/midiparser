@@ -2,20 +2,19 @@
 
 namespace Tmont\Midi\Tests\Reporting;
 
-use PHPUnit_Framework_TestCase;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
+use PHPUnit\Framework\TestCase;
+use SplTempFileObject;
 use Tmont\Midi\Reporting\HtmlPostProcessor;
 
-class HtmlPostProcessorTest extends PHPUnit_Framework_TestCase {
-	/**
-	 * @var HtmlPostProcessor
-	 */
-	private $obj;
+class HtmlPostProcessorTest extends TestCase {
+	private ?HtmlPostProcessor $obj;
 
-	public function setUP() {
+	public function setUp(): void {
 		$this->obj = new HtmlPostProcessor();
 	}
 
-	public function tearDown() {
+	public function tearDown(): void {
 		$this->obj = null;
 	}
 
@@ -24,12 +23,13 @@ class HtmlPostProcessorTest extends PHPUnit_Framework_TestCase {
 		$this->assertInstanceOf('SplFileObject', $this->obj->createFileObject($file));
 	}
 
+	#[DoesNotPerformAssertions]
 	public function testSetParameter() {
 		$this->obj->setParameter('multi_file', false);
 	}
 
 	public function testExecute() {
-		$dir = dirname(dirname(__DIR__)) . '/src/Reporting/_html';
+		$dir = dirname(__DIR__, 2) . '/src/Reporting/_html';
 		$this->assertFileExists($dir . '/midiparser.js');
 		$this->assertFileExists($dir . '/midiparser-multi.js');
 		$this->assertFileExists($dir . '/midiparser.css');
@@ -38,20 +38,19 @@ class HtmlPostProcessorTest extends PHPUnit_Framework_TestCase {
 		$this->assertFileExists($dir . '/arrow_right.png');
 		$this->assertFileExists($dir . '/loading.gif');
 
-		$file = $this->getMock('SplTempFileObject', array('fwrite'));
+		$file = $this->getMockBuilder(SplTempFileObject::class)
+			->onlyMethods([ 'fwrite' ])
+			->getMock();
 		$file->expects($this->once())
 			->method('fwrite');
 
-		$this->obj = $this->getMock('Tmont\Midi\Reporting\HtmlPostProcessor', array('copyFile', 'createFileObject'));
+		$this->obj = $this->createPartialMock(HtmlPostProcessor::class, array('copyFile', 'createFileObject'));
 		$this->obj->expects($this->exactly(5))
 			->method('copyFile');
 		$this->obj->expects($this->once())
 			->method('createFileObject')
-			->will($this->returnValue($file));
+			->willReturn($file);
 
 		$this->obj->execute();
 	}
-
 }
-
-?>

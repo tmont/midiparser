@@ -2,37 +2,36 @@
 
 namespace Tmont\Midi\Tests\Event;
 
-use PHPUnit_Framework_TestCase;
+use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\TestCase;
 use Tmont\Midi\Event\EventType;
 use Tmont\Midi\Event\MetaEvent;
 use Tmont\Midi\Event\MetaEventType;
 
-class MetaEventTest extends PHPUnit_Framework_TestCase {
-	/**
-	 * @var MetaEvent
-	 */
-	private $obj;
+class MetaEventTest extends TestCase {
+	private ?MetaEvent $obj;
 
-	public function setUp() {
-		$this->obj = $this->getMock(
-			'\Tmont\Midi\Event\MetaEvent',
-			array('getParamDescription', 'getSubtype'),
-			array(str_repeat('x', 255))
-		);
+	private function createMockEvent(): MockObject & MetaEvent {
+		return $this->getMockBuilder(MetaEvent::class)
+			->onlyMethods([ 'getParamDescription', 'getSubtype' ])
+			->setConstructorArgs([ str_repeat('x', 255) ])
+			->getMock();
 	}
 
-	public function tearDown() {
+	public function tearDown(): void {
 		$this->obj = null;
 	}
 
 	public function testToString() {
+		$this->obj = $this->createMockEvent();
+
 		$this->obj->expects($this->once())
 			->method('getParamDescription')
-			->will($this->returnValue('foo'));
+			->willReturn('foo');
 
 		$this->obj->expects($this->once())
 			->method('getSubtype')
-			->will($this->returnValue(MetaEventType::SEQUENCE_NUMBER));
+			->willReturn(MetaEventType::SEQUENCE_NUMBER);
 
 		$this->assertEquals(
 			MetaEventType::getEventTypeName(MetaEventType::SEQUENCE_NUMBER) . ': foo',
@@ -41,15 +40,14 @@ class MetaEventTest extends PHPUnit_Framework_TestCase {
 	}
 
 	public function testToBinary() {
-		$this->obj = $this->getMock(
-			'\Tmont\Midi\Event\MetaEvent',
-			array('getParamDescription', 'getSubtype'),
-			array(array(0x43, 0x12, 0xA9))
-		);
+		$this->obj = $this->getMockBuilder(MetaEvent::class)
+			->onlyMethods([ 'getParamDescription', 'getSubtype' ])
+			->setConstructorArgs([ [ 0x43, 0x12, 0xA9 ] ])
+			->getMock();
 
 		$this->obj->expects($this->once())
 			->method('getSubtype')
-			->will($this->returnValue(MetaEventType::SEQUENCE_NUMBER));
+			->willReturn(MetaEventType::SEQUENCE_NUMBER);
 
 		$this->assertEquals(
 			pack(
@@ -59,16 +57,18 @@ class MetaEventTest extends PHPUnit_Framework_TestCase {
 				0x03,
 				0x43,
 				0x12,
-				0xA9
+				0xA9,
 			),
-			$this->obj->toBinary()
+			$this->obj->toBinary(),
 		);
 	}
 
 	public function testToBinaryWithAsciiText() {
+		$this->obj = $this->createMockEvent();
+
 		$this->obj->expects($this->once())
 			->method('getSubtype')
-			->will($this->returnValue(MetaEventType::SEQUENCE_NUMBER));
+			->willReturn(MetaEventType::SEQUENCE_NUMBER);
 
 		$this->assertEquals(
 			pack(
@@ -83,9 +83,11 @@ class MetaEventTest extends PHPUnit_Framework_TestCase {
 	}
 
 	public function testGetData() {
+		$this->obj = $this->createMockEvent();
+
 		$this->obj->expects($this->once())
 			->method('getSubtype')
-			->will($this->returnValue(MetaEventType::SEQUENCE_NUMBER));
+			->willReturn(MetaEventType::SEQUENCE_NUMBER);
 
 		$this->assertEquals(
 			array(
@@ -98,13 +100,18 @@ class MetaEventTest extends PHPUnit_Framework_TestCase {
 	}
 
 	public function testGetLength() {
-		$this->assertEquals(259, $this->obj->getLength());
+		$event = new class(str_repeat('x', 255)) extends MetaEvent {
+			public function getSubtype(): int { return 0; }
+			public function getParamDescription(): string { return ''; }
+		};
+		$this->assertEquals(259, $event->getLength());
 	}
 
 	public function testGetType() {
-		$this->assertSame(EventType::META, $this->obj->getType());
+		$event = new class('x') extends MetaEvent {
+			public function getSubtype(): int { return 0; }
+			public function getParamDescription(): string { return ''; }
+		};
+		$this->assertSame(EventType::META, $event->getType());
 	}
-
 }
-
-?>

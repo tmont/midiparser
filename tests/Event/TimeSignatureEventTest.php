@@ -2,21 +2,18 @@
 
 namespace Tmont\Midi\Tests\Event;
 
-use PHPUnit_Framework_TestCase;
+use PHPUnit\Framework\TestCase;
 use Tmont\Midi\Event\MetaEventType;
 use Tmont\Midi\Event\TimeSignatureEvent;
 
-class TimeSignatureEventTest extends PHPUnit_Framework_TestCase {
-	/**
-	 * @var TimeSignatureEvent
-	 */
-	private $obj;
+class TimeSignatureEventTest extends TestCase {
+	private ?TimeSignatureEvent $obj;
 
-	public function setUp() {
+	public function setUp(): void {
 		$this->obj = new TimeSignatureEvent(4, 4);
 	}
 
-	public function tearDown() {
+	public function tearDown(): void {
 		$this->obj = null;
 	}
 
@@ -30,7 +27,4 @@ class TimeSignatureEventTest extends PHPUnit_Framework_TestCase {
 	public function testGetSubtype() {
 		$this->assertSame(MetaEventType::TIME_SIGNATURE, $this->obj->getSubtype());
 	}
-
 }
-
-?>

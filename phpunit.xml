@@ -1,13 +1,25 @@
 <?xml version="1.0" encoding="utf8"?>
-<phpunit colors="true">
+<phpunit
+	cacheDirectory="build/phpunit"
+	colors="true"
+	displayDetailsOnPhpunitDeprecations="true"
+	displayDetailsOnTestsThatTriggerDeprecations="true"
+	displayDetailsOnTestsThatTriggerWarnings="true"
+	displayDetailsOnPhpunitNotices="true">
 	<testsuites>
 		<testsuite name="Midi">
 			<directory suffix=".php">./tests/</directory>
 		</testsuite>
 	</testsuites>
-	<filter>
-		<whitelist addUncoveredFilesFromWhitelist="true">
-			<directory suffix=".php">../src</directory>
-		</whitelist>
-	</filter>
+	<coverage includeUncoveredFiles="true" branchCoverage="true">
+		<report>
+			<clover outputFile="build/artifacts/phpunit-coverage.xml" />
+			<html outputDirectory="build/coverage/" />
+		</report>
+	</coverage>
+	<source>
+		<include>
+			<directory suffix=".php">src</directory>
+		</include>
+	</source>
 </phpunit>

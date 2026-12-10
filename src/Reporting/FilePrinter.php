@@ -87,6 +87,10 @@ class FilePrinter extends Printer {
 			throw new MidiException('Target not set');
 		}
 
+		if (!$data) {
+			return;
+		}
+
 		$this->file->fwrite($data, strlen($data));
 		$this->bytesWritten += strlen($data);
 	}

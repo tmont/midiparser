@@ -2,21 +2,18 @@
 
 namespace Tmont\Midi\Tests\Event;
 
-use PHPUnit_Framework_TestCase;
+use PHPUnit\Framework\TestCase;
 use Tmont\Midi\Event\EventType;
 use Tmont\Midi\Event\PitchBendEvent;
 
-class PitchBendEventTest extends PHPUnit_Framework_TestCase {
-	/**
-	 * @var PitchBendEvent
-	 */
-	private $obj;
+class PitchBendEventTest extends TestCase {
+	private ?PitchBendEvent $obj;
 
-	public function setUp() {
+	public function setUp(): void {
 		$this->obj = new PitchBendEvent(1, 0xFFFF, 0xFFFF);
 	}
 
-	public function tearDown() {
+	public function tearDown(): void {
 		$this->obj = null;
 	}
 
@@ -27,7 +24,4 @@ class PitchBendEventTest extends PHPUnit_Framework_TestCase {
 	public function testGetType() {
 		$this->assertSame(EventType::PITCH_BEND, $this->obj->getType());
 	}
-
 }
-
-?>

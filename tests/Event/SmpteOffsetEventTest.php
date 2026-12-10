@@ -2,21 +2,19 @@
 
 namespace Tmont\Midi\Tests\Event;
 
-use PHPUnit_Framework_TestCase;
+use InvalidArgumentException;
+use PHPUnit\Framework\TestCase;
 use Tmont\Midi\Event\MetaEventType;
 use Tmont\Midi\Event\SmpteOffsetEvent;
 
-class SmpteOffsetEventTest extends PHPUnit_Framework_TestCase {
-	/**
-	 * @var SmpteOffsetEvent
-	 */
-	private $obj;
+class SmpteOffsetEventTest extends TestCase {
+	private ?SmpteOffsetEvent $obj;
 
-	public function setUp() {
+	public function setUp(): void {
 		$this->obj = new SmpteOffsetEvent(3, 21, 16, 36, 7, 58);
 	}
 
-	public function tearDown() {
+	public function tearDown(): void {
 		$this->obj = null;
 	}
 
@@ -32,14 +30,11 @@ class SmpteOffsetEventTest extends PHPUnit_Framework_TestCase {
 	}
 
 	public function testGetFrameRateDescriptionThrowsInvalidArgumentException() {
-		$this->setExpectedException('InvalidArgumentException');
+		$this->expectException(InvalidArgumentException::class);
 		SmpteOffsetEvent::getFrameRateDescription(7);
 	}
 
 	public function testGetSubtype() {
 		$this->assertSame(MetaEventType::SMPTE_OFFSET, $this->obj->getSubtype());
 	}
-
 }
-
-?>

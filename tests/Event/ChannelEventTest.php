@@ -2,60 +2,69 @@
 
 namespace Tmont\Midi\Tests\Event;
 
+use PHPUnit\Framework\TestCase;
 use Tmont\Midi\Event\ChannelEvent;
 use Tmont\Midi\Event\EventType;
 
-class ChannelEventTest extends \PHPUnit_Framework_TestCase {
-	/**
-	 * @var ChannelEvent
-	 */
-	private $obj;
+class ChannelEventTest extends TestCase {
+	private ?ChannelEvent $obj;
 
-	public function setUp() {
-		$this->obj = $this->getMock(
-			'\Tmont\Midi\Event\ChannelEvent',
-			array('getParamDescription', 'getType'),
-			array(1, 0x50, 0x64)
-		);
-	}
+	private array $ctorArgs = [ 1, 0x50, 0x64 ];
 
-	public function tearDown() {
+	public function tearDown(): void {
 		$this->obj = null;
 	}
 
+	private function createEmptyChannelEvent(): ChannelEvent {
+		return new class(...$this->ctorArgs) extends ChannelEvent {
+			public function getType() { throw new \Exception(); }
+			public function getParamDescription() { throw new \Exception(); }
+		};
+	}
+
 	public function testToString() {
+		$this->obj = $this->getMockBuilder(ChannelEvent::class)
+			->onlyMethods(['getParamDescription', 'getType'])
+			->setConstructorArgs($this->ctorArgs)
+			->getMock();
+
 		$this->obj->expects($this->once())
 			->method('getType')
-			->will($this->returnValue(EventType::NOTE_OFF));
+			->willReturn(EventType::NOTE_OFF);
 		$this->obj->expects($this->once())
 			->method('getParamDescription')
-			->will($this->returnValue('bar'));
+			->willReturn('bar');
 
 		$this->assertEquals(EventType::getEventName(EventType::NOTE_OFF) . ' (channel 1): bar', $this->obj->__toString());
 	}
 
 	public function testToBinary() {
+		$this->obj = $this->getMockBuilder(ChannelEvent::class)
+			->onlyMethods(['getParamDescription', 'getType'])
+			->setConstructorArgs($this->ctorArgs)
+			->getMock();
+
 		$this->obj->expects($this->once())
 			->method('getType')
-			->will($this->returnValue(EventType::NOTE_OFF));
+			->willReturn(EventType::NOTE_OFF);
 		$this->assertEquals(pack('C3', EventType::NOTE_OFF | 1, 0x50, 0x64), $this->obj->toBinary());
 	}
 
 	public function testGetData() {
-		$this->assertEquals(array(1, 0x50, 0x64), $this->obj->getData());
+		$this->obj = $this->createEmptyChannelEvent();
+		$this->assertEquals($this->ctorArgs, $this->obj->getData());
 	}
 
 	public function testGetLength() {
+		$this->obj = $this->createEmptyChannelEvent();
 		$this->assertSame(3, $this->obj->getLength());
 	}
 
 	public function testSetContinuation() {
+		$this->obj = $this->createEmptyChannelEvent();
 		$this->obj->setContinuation(true);
 		$this->assertTrue($this->obj->isContinuation());
 		$this->obj->setContinuation(false);
 		$this->assertFalse($this->obj->isContinuation());
 	}
-
 }
-
-?>

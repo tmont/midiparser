@@ -2,21 +2,21 @@
 
 namespace Tmont\Midi\Tests;
 
-use PHPUnit_Framework_TestCase;
+use PHPUnit\Framework\TestCase;
 use Tmont\Midi\TrackHeader;
 
-class TrackHeaderTest extends PHPUnit_Framework_TestCase {
+class TrackHeaderTest extends TestCase {
 
 	/**
 	 * @var TrackHeader
 	 */
 	private $obj;
 
-	public function setUp() {
+	public function setUp(): void {
 		$this->obj = new TrackHeader(0x974A8);
 	}
 
-	public function tearDown() {
+	public function tearDown(): void {
 		$this->obj = null;
 	}
 

@@ -2,21 +2,18 @@
 
 namespace Tmont\Midi\Tests\Event;
 
-use PHPUnit_Framework_TestCase;
+use PHPUnit\Framework\TestCase;
 use Tmont\Midi\Event\MetaEventType;
 use Tmont\Midi\Event\UnknownMetaEvent;
 
-class UnknownMetaEventTest extends PHPUnit_Framework_TestCase {
-	/**
-	 * @var UnknownMetaEvent
-	 */
-	private $obj;
+class UnknownMetaEventTest extends TestCase {
+	private ?UnknownMetaEvent $obj;
 
-	public function setUp() {
+	public function setUp(): void {
 		$this->obj = new UnknownMetaEvent('yay!');
 	}
 
-	public function tearDown() {
+	public function tearDown(): void {
 		$this->obj = null;
 	}
 
@@ -27,7 +24,4 @@ class UnknownMetaEventTest extends PHPUnit_Framework_TestCase {
 	public function testGetSubtype() {
 		$this->assertSame(MetaEventType::UNKNOWN, $this->obj->getSubtype());
 	}
-
 }
-
-?>

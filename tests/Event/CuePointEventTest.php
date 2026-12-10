@@ -2,21 +2,18 @@
 
 namespace Tmont\Midi\Tests\Event;
 
-use PHPUnit_Framework_TestCase;
+use PHPUnit\Framework\TestCase;
 use Tmont\Midi\Event\CuePointEvent;
 use Tmont\Midi\Event\MetaEventType;
 
-class CuePointEventTest extends PHPUnit_Framework_TestCase {
-	/**
-	 * @var CuePointEvent
-	 */
-	private $obj;
+class CuePointEventTest extends TestCase {
+	private ?CuePointEvent $obj;
 
-	public function setUp() {
+	public function setUp(): void {
 		$this->obj = new CuePointEvent('yay!');
 	}
 
-	public function tearDown() {
+	public function tearDown(): void {
 		$this->obj = null;
 	}
 
@@ -27,7 +24,4 @@ class CuePointEventTest extends PHPUnit_Framework_TestCase {
 	public function testGetSubtype() {
 		$this->assertSame(MetaEventType::CUE_POINT, $this->obj->getSubtype());
 	}
-
 }
-
-?>

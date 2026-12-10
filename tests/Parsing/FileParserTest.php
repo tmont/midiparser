@@ -2,39 +2,46 @@
 
 namespace Tmont\Midi\Tests\Parsing;
 
-use PHPUnit_Framework_TestCase;
+use InvalidArgumentException;
+use PHPUnit\Framework\TestCase;
+use SplTempFileObject;
+use Tmont\Midi\Chunk;
+use Tmont\Midi\FileHeader;
 use Tmont\Midi\Parsing\FileParser;
+use Tmont\Midi\Parsing\ParseException;
 use Tmont\Midi\Parsing\ParseState;
+use Tmont\Midi\Parsing\StateException;
+use Tmont\Midi\Parsing\TrackParser;
 
-class FileParserTest extends PHPUnit_Framework_TestCase {
-	/**
-	 * @var FileParser
-	 */
-	private $obj;
+class FileParserTest extends TestCase {
+	private ?FileParser $obj;
 
-	protected function setUp() {
+	protected function setUp(): void {
 		$this->obj = new FileParser();
 	}
 
-	protected function tearDown() {
+	protected function tearDown(): void {
 		$this->obj = null;
 	}
 
-	private function commonStateTest($state) {
-		$chunk = $this->getMock('Tmont\Midi\Chunk', array('getLength', '__toString', 'toBinary', 'getData'));
+	private function commonStateTest($state): void {
+		$chunk = $this->createStub(Chunk::class);
 
-		$trackParser = $this->getMock('Tmont\Midi\Parsing\TrackParser', array('parse', 'getState'), array(), '', false);
+		$trackParser = $this->createPartialMock(TrackParser::class, array('parse', 'getState'));
 		$trackParser->expects($this->once())
 			->method('parse')
-			->will($this->returnValue($chunk));
+			->willReturn($chunk);
 		$trackParser->expects($this->once())
 			->method('getState')
-			->will($this->returnValue(-1));
+			->willReturn(-1);
 
-		$this->obj = $this->getMock('Tmont\Midi\Parsing\FileParser', array('getState', 'setState'), array($trackParser));
+		$this->obj = $this->getMockBuilder(FileParser::class)
+			->onlyMethods([ 'getState', 'setState' ])
+			->setConstructorArgs([ $trackParser ])
+			->getMock();
 		$this->obj->expects($this->atLeastOnce())
 			->method('getState')
-			->will($this->returnValue($state));
+			->willReturn($state);
 		$this->obj->expects($this->atLeastOnce())
 			->method('setState')
 			->with(-1);
@@ -50,12 +57,8 @@ class FileParserTest extends PHPUnit_Framework_TestCase {
 	}
 
 	public function testLoad() {
-		//i really don't care what method we mock here, i just need an instance of SplFileObject,
-		//but PHP's reflection API returns $... for one of the parameter names of fscanf and it jacks
-		//up PHPUnit's mock object generator
-		//@see http://www.phpunit.de/ticket/1046
-		$file = $this->getMock('SplTempFileObject', array('fgets'));
-		$trackParser = $this->getMock('Tmont\Midi\Parsing\TrackParser', array('setFile'), array(), '', false);
+		$file = $this->createStub(SplTempFileObject::class);
+		$trackParser = $this->createPartialMock(TrackParser::class, array('setFile'));
 
 		//called by afterLoad()
 		$trackParser->expects($this->once())
@@ -74,7 +77,7 @@ class FileParserTest extends PHPUnit_Framework_TestCase {
 		$header .= pack('C2', 0x00, 0xF0); //time division
 
 		$chunk = $this->obj->parseFileHeader($header);
-		$this->assertInstanceOf('Tmont\Midi\FileHeader', $chunk);
+		$this->assertInstanceOf(FileHeader::class, $chunk);
 
 		list($format, $tracks, $timeDivision) = $chunk->getData();
 		$this->assertEquals(1, $format);
@@ -83,7 +86,7 @@ class FileParserTest extends PHPUnit_Framework_TestCase {
 	}
 
 	public function testParseFileHeaderWithInvalidHeaderSize() {
-		$this->setExpectedException('InvalidArgumentException');
+		$this->expectException(InvalidArgumentException::class);
 		$this->obj->parseFileHeader('x');
 	}
 
@@ -94,7 +97,8 @@ class FileParserTest extends PHPUnit_Framework_TestCase {
 		$header .= pack('C2', 0x00, 0x02); //tracks
 		$header .= pack('C2', 0x00, 0xF0); //time division
 
-		$this->setExpectedException('Tmont\Midi\Parsing\ParseException', 'Invalid file header, expected byte sequence [4D 54 68 64]');
+		$this->expectException(ParseException::class);
+		$this->expectExceptionMessageIs('Invalid file header, expected byte sequence [4D 54 68 64]');
 		$this->obj->parseFileHeader($header);
 	}
 
@@ -105,7 +109,8 @@ class FileParserTest extends PHPUnit_Framework_TestCase {
 		$header .= pack('C2', 0x00, 0x02); //tracks
 		$header .= pack('C2', 0x00, 0xF0); //time division
 
-		$this->setExpectedException('Tmont\Midi\Parsing\ParseException', 'File header chunk size must be [00 00 00 06]');
+		$this->expectException(ParseException::class);
+		$this->expectExceptionMessageIs('File header chunk size must be [00 00 00 06]');
 		$this->obj->parseFileHeader($header);
 	}
 
@@ -116,50 +121,50 @@ class FileParserTest extends PHPUnit_Framework_TestCase {
 		$header .= pack('C2', 0x00, 0x02); //tracks
 		$header .= pack('C2', 0x00, 0xF0); //time division
 
-		$this->setExpectedException('Tmont\Midi\Parsing\ParseException', 'MIDI file format must be 0, 1 or 2 (got ' . 0x701 . ')');
+
+		$this->expectException(ParseException::class);
+		$this->expectExceptionMessageIs('MIDI file format must be 0, 1 or 2 (got ' . 0x701 . ')');
 		$this->obj->parseFileHeader($header);
 	}
 
 	public function testParseWhileInFileHeaderState() {
-		$header = $this->getMock('Tmont\Midi\FileHeader', array('getSize'), array(), '', false);
-		$header->expects($this->any())
-			->method('getSize')
-			->will($this->returnValue(10));
+		$header = $this->createStub(FileHeader::class);
 
-		$this->obj = $this->getMock('Tmont\Midi\Parsing\FileParser', array('getState', 'read', 'parseFileHeader'), array(), '', false);
+		$this->obj = $this->createPartialMock(FileParser::class, array('getState', 'read', 'parseFileHeader'));
 		$this->obj->expects($this->once())
 			->method('read')
 			->with(14, true)
-			->will($this->returnValue('foo'));
+			->willReturn('foo');
 		$this->obj->expects($this->once())
 			->method('parseFileHeader')
 			->with('foo')
-			->will($this->returnValue($header));
+			->willReturn($header);
 		$this->obj->expects($this->once())
 			->method('getState')
-			->will($this->returnValue(ParseState::FILE_HEADER));
+			->willReturn(ParseState::FILE_HEADER);
 
 		$chunk = $this->obj->parse();
-
-		$this->assertInstanceOf('Tmont\Midi\FileHeader', $chunk);
-		$this->assertEquals(10, $chunk->getSize());
+		$this->assertSame($header, $chunk);
 	}
 
 	public function testParseWhileInTrackHeaderState() {
-		$chunk = $this->getMock('Tmont\Midi\Chunk', array('getLength', '__toString', 'toBinary', 'getData'));
+		$chunk = $this->createStub(Chunk::class);
 
-		$trackParser = $this->getMock('Tmont\Midi\Parsing\TrackParser', array('parse', 'getState'), array(), '', false);
+		$trackParser = $this->createPartialMock(TrackParser::class, array('parse', 'getState'));
 		$trackParser->expects($this->once())
 			->method('parse')
-			->will($this->returnValue($chunk));
+			->willReturn($chunk);
 		$trackParser->expects($this->once())
 			->method('getState')
-			->will($this->returnValue(ParseState::TRACK_HEADER));
+			->willReturn(ParseState::TRACK_HEADER);
 
-		$this->obj = $this->getMock('Tmont\Midi\Parsing\FileParser', array('getState', 'setState', 'getTracksExpected', 'getTracksParsed'), array($trackParser));
+		$this->obj = $this->getMockBuilder(FileParser::class)
+			->onlyMethods([ 'getState', 'setState', 'getTracksExpected', 'getTracksParsed' ])
+			->setConstructorArgs([ $trackParser ])
+			->getMock();
 		$this->obj->expects($this->once())
 			->method('getState')
-			->will($this->returnValue(ParseState::TRACK_HEADER));
+			->willReturn(ParseState::TRACK_HEADER);
 		$this->obj->expects($this->once())
 			->method('setState')
 			->with(ParseState::EOF);
@@ -167,10 +172,10 @@ class FileParserTest extends PHPUnit_Framework_TestCase {
 		//fake like we've parsed all of the tracks in the file
 		$this->obj->expects($this->once())
 			->method('getTracksExpected')
-			->will($this->returnValue(3));
+			->willReturn(3);
 		$this->obj->expects($this->once())
 			->method('getTracksParsed')
-			->will($this->returnValue(3));
+			->willReturn(3);
 
 		$parseChunk = $this->obj->parse();
 
@@ -186,55 +191,57 @@ class FileParserTest extends PHPUnit_Framework_TestCase {
 	}
 
 	public function testParseWhileInEofState() {
-		$file = $this->getMock('SplTempFileObject', array('fgetc', 'eof'));
+		$file = $this->getMockBuilder(SplTempFileObject::class)
+			->onlyMethods([ 'fgetc', 'eof' ])
+			->getMock();
 		$file->expects($this->once())
 			->method('fgetc');
 		$file->expects($this->once())
 			->method('eof')
-			->will($this->returnValue(true));
+			->willReturn(true);
 
-		$this->obj = $this->getMock('Tmont\Midi\Parsing\FileParser', array('getState'), array(), '', false);
+		$this->obj = $this->createPartialMock(FileParser::class, array('getState'));
 		$this->obj->expects($this->once())
 			->method('getState')
-			->will($this->returnValue(ParseState::EOF));
+			->willReturn(ParseState::EOF);
 		$this->obj->setFile($file);
 
 		$this->assertNull($this->obj->parse());
 	}
 
 	public function testParseWhileInEofStateWhenFileIsNotAtEof() {
-		$file = $this->getMock('SplTempFileObject', array('fgetc', 'eof'));
+		$file = $this->getMockBuilder(SplTempFileObject::class)
+			->onlyMethods(['fgetc', 'eof'])
+			->getMock();
 		$file->expects($this->once())
 			->method('fgetc');
 		$file->expects($this->once())
 			->method('eof')
-			->will($this->returnValue(false));
+			->willReturn(false);
 
-		$this->obj = $this->getMock('Tmont\Midi\Parsing\FileParser', array('getState'), array(), '', false);
+		$this->obj = $this->createPartialMock(FileParser::class, array('getState'));
 		$this->obj->expects($this->once())
 			->method('getState')
-			->will($this->returnValue(ParseState::EOF));
+			->willReturn(ParseState::EOF);
 
 		$this->obj->setFile($file);
 
-		$this->setExpectedException('Tmont\Midi\Parsing\ParseException', 'Expected EOF');
+		$this->expectException(ParseException::class);
+		$this->expectExceptionMessageIs('Expected EOF');
 		$this->obj->parse();
 	}
 
 	public function testParseWithInvalidState() {
-		$this->obj = $this->getMock('Tmont\Midi\Parsing\FileParser', array('getState'), array(), '', false);
+		$this->obj = $this->createPartialMock(FileParser::class, array('getState'));
 		$this->obj->expects($this->once())
 			->method('getState')
-			->will($this->returnValue(-1));
+			->willReturn(-1);
 
-		$this->setExpectedException('Tmont\Midi\Parsing\StateException');
+		$this->expectException(StateException::class);
 		$this->obj->parse();
 	}
 
 	public function testDefaultState() {
 		$this->assertEquals(ParseState::FILE_HEADER, $this->obj->getState());
 	}
-
 }
-
-?>

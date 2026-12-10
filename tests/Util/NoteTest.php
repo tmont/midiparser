@@ -2,13 +2,13 @@
 
 namespace Tmont\Midi\Tests\Util;
 
-use PHPUnit_Framework_TestCase;
+use InvalidArgumentException;
+use PHPUnit\Framework\TestCase;
 use Tmont\Midi\Util\Note;
 
-class NoteTest extends PHPUnit_Framework_TestCase {
-
+class NoteTest extends TestCase {
 	public function testGetNoteNameThrowsInvalidArgumentException() {
-		$this->setExpectedException('InvalidArgumentException');
+		$this->expectException(InvalidArgumentException::class);
 		Note::getNoteName(-1);
 	}
 
@@ -150,7 +150,7 @@ class NoteTest extends PHPUnit_Framework_TestCase {
 	}
 
 	public function testGetDrumNoteNameThrowsInvalidArgumentException() {
-		$this->setExpectedException('InvalidArgumentException');
+		$this->expectException(InvalidArgumentException::class);
 		Note::getDrumNoteName(-1);
 	}
 
@@ -210,7 +210,4 @@ class NoteTest extends PHPUnit_Framework_TestCase {
 			$this->assertEquals(Note::getDrumNoteName($note), $name);
 		}
 	}
-
 }
-
-?>

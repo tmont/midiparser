@@ -11,6 +11,7 @@
 
 namespace Tmont\Midi\Parsing;
 
+use Tmont\Midi\Chunk;
 use Tmont\Midi\FileHeader;
 use Tmont\Midi\Util\Util;
 
@@ -47,12 +48,12 @@ class FileParser extends Parser {
 	 *
 	 * The parse state is initialized to {@link ParseState::FILE_HEADER}.
 	 *
-	 * @param TrackParser $trackParser
+	 * @param ?TrackParser $trackParser
 	 * @uses  setState()
 	 *
 	 * @since 1.0
 	 */
-	public function __construct(TrackParser $trackParser = null) {
+	public function __construct(?TrackParser $trackParser = null) {
 		parent::__construct();
 		$this->trackParser = ($trackParser === null) ? new TrackParser() : $trackParser;
 		$this->tracksParsed = 0;
@@ -107,10 +108,10 @@ class FileParser extends Parser {
 	/**
 	 * Parses the given file header
 	 *
-	 * @param binary $header
+	 * @param string $header Binary string
 	 * @return FileHeader
 	 * @throws {@link ParseException} if the file header is not a valid MIDI file header
-	 * @throws InvalidArgumentException
+	 * @throws \InvalidArgumentException
 	 * @uses  FileHeader::LENGTH
 	 * @uses  Util::unpack()
 	 *
@@ -146,7 +147,6 @@ class FileParser extends Parser {
 	}
 
 	/**
-	 * @return Chunk
 	 * @throws {@link ParseException}
 	 * @uses  parseFileHeader()
 	 * @uses  getRawFileHeader()
@@ -157,7 +157,7 @@ class FileParser extends Parser {
 	 * @since 1.0
 	 * @uses  getState()
 	 */
-	public function parse() {
+	public function parse(): ?Chunk {
 		$chunk = null;
 		$state = $this->getState();
 		switch ($state) {

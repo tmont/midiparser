@@ -2,46 +2,38 @@
 
 namespace Tmont\Midi\Tests\Reporting;
 
-use PHPUnit_Framework_TestCase;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
+use PHPUnit\Framework\TestCase;
+use Tmont\Midi\MidiException;
+use Tmont\Midi\Parsing\Parser;
 use Tmont\Midi\Reporting\FilePrinter;
 use Tmont\Midi\Reporting\Formatter;
 
-class FilePrinterTest extends PHPUnit_Framework_TestCase {
-
-	private $obj;
-
-	public function tearDown() {
-		$this->obj = null;
-	}
-
+class FilePrinterTest extends TestCase {
 	public function testCreateFileObject() {
-		$parser = $this->getMock('Tmont\Midi\Parsing\Parser', array('parse'));
-		$this->obj = new FilePrinter(new Formatter(), $parser);
+		$parser = $this->createStub(Parser::class);
+		$printer = new FilePrinter(new Formatter(), $parser);
 		$file = dirname(__DIR__) . '/data/file.txt';
-		$this->assertInstanceOf('SplFileObject', $this->obj->createFileObject($file));
+		$this->assertInstanceOf('SplFileObject', $printer->createFileObject($file));
 	}
 
 	public function testPrintDataThrowsMidiException() {
-		$parser = $this->getMock('Tmont\Midi\Parsing\Parser', array('parse'));
-		$this->obj = new FakePrinter(new Formatter(), $parser);
-		$this->setExpectedException('Tmont\Midi\MidiException');
-		$this->obj->faker();
+		$parser = $this->createStub(Parser::class);
+		$printer = new FakePrinter(new Formatter(), $parser);
+		$this->expectException(MidiException::class);
+		$printer->faker();
 	}
 
+	#[DoesNotPerformAssertions]
 	public function testSetFile() {
-		$parser = $this->getMock('Tmont\Midi\Parsing\Parser', array('parse'));
-		$this->obj = new FilePrinter(new Formatter(), $parser);
-		$this->obj->setFile(dirname(__DIR__) . '/data/file.txt');
+		$parser = $this->createStub(Parser::class);
+		$printer = new FilePrinter(new Formatter(), $parser);
+		$printer->setFile(dirname(__DIR__) . '/data/file.txt');
 	}
-
 }
 
 class FakePrinter extends FilePrinter {
-
-	public function faker() {
+	public function faker(): void {
 		$this->printData('foo');
 	}
-
 }
-
-?>

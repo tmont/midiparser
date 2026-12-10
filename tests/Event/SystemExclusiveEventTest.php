@@ -2,22 +2,19 @@
 
 namespace Tmont\Midi\Tests\Event;
 
-use PHPUnit_Framework_TestCase;
+use PHPUnit\Framework\TestCase;
 use Tmont\Midi\Event\EventType;
 use Tmont\Midi\Event\SystemExclusiveEvent;
 use Tmont\Midi\Util\Util;
 
-class SystemExclusiveEventTest extends PHPUnit_Framework_TestCase {
-	/**
-	 * @var SystemExclusiveEvent
-	 */
-	private $obj;
+class SystemExclusiveEventTest extends TestCase {
+	private ?SystemExclusiveEvent $obj;
 
-	public function setUp() {
+	public function setUp(): void {
 		$this->obj = new SystemExclusiveEvent(array_fill(0, 255, 'x'));
 	}
 
-	public function tearDown() {
+	public function tearDown(): void {
 		$this->obj = null;
 	}
 
@@ -51,7 +48,4 @@ class SystemExclusiveEventTest extends PHPUnit_Framework_TestCase {
 	public function testGetLength() {
 		$this->assertSame(258, $this->obj->getLength());
 	}
-
 }
-
-?>

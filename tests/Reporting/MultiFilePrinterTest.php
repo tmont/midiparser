@@ -2,30 +2,26 @@
 
 namespace Tmont\Midi\Tests\Reporting;
 
-use PHPUnit_Framework_TestCase;
+use PHPUnit\Framework\TestCase;
+use SplTempFileObject;
+use Tmont\Midi\FileHeader;
+use Tmont\Midi\Parsing\Parser;
 use Tmont\Midi\Reporting\MultiFilePrinter;
 use Tmont\Midi\Reporting\Formatter;
 
-class MultiFilePrinterTest extends PHPUnit_Framework_TestCase {
-
-	private $obj;
-
-	public function tearDown() {
-		$this->obj = null;
-	}
-
+class MultiFilePrinterTest extends TestCase {
 	public function testCreateFileObject() {
-		$parser = $this->getMock('Tmont\Midi\Parsing\Parser', array('parse'));
-		$this->obj = new MultiFilePrinter(new Formatter(), $parser, dirname(__FILE__));
+		$parser = $this->createStub(Parser::class);
+		$printer = new MultiFilePrinter(new Formatter(), $parser, dirname(__FILE__));
 		$file = dirname(__DIR__) . '/data/file.txt';
-		$this->assertInstanceOf('SplFileObject', $this->obj->createFileObject($file));
+		$this->assertInstanceOf('SplFileObject', $printer->createFileObject($file));
 	}
 
 	public function testPrintNext() {
-		$fileHeader = $this->getMock('Tmont\Midi\FileHeader', array(), array(), '', false);
+		$fileHeader = $this->createStub(FileHeader::class);
 
-		$formatter = $this->getMock(
-			'Tmont\Midi\Reporting\Formatter',
+		$formatter = $this->createPartialMock(
+			Formatter::class,
 			array(
 				'beforeFile',
 				'afterFile',
@@ -39,10 +35,10 @@ class MultiFilePrinterTest extends PHPUnit_Framework_TestCase {
 
 		$formatter->expects($this->once())
 			->method('beforeFile')
-			->will($this->returnValue('foo'));
+			->willReturn('foo');
 		$formatter->expects($this->once())
 			->method('afterFile')
-			->will($this->returnValue('bar'));
+			->willReturn('bar');
 		$formatter->expects($this->once())
 			->method('beforeFileHeader')
 			->with($fileHeader);
@@ -59,27 +55,28 @@ class MultiFilePrinterTest extends PHPUnit_Framework_TestCase {
 			->method('beforeChunk')
 			->with($fileHeader);
 
-		$file = $this->getMock('SplTempFileObject', array('fwrite'));
+		$file = $this->getMockBuilder(SplTempFileObject::class)
+			->onlyMethods([ 'fwrite' ])
+			->getMock();
 		$file->expects($this->atLeastOnce())
 			->method('fwrite');
 
-		$parser = $this->getMock('Tmont\Midi\Parsing\Parser', array('parse'));
+		$parser = $this->createPartialMock(Parser::class, array('parse'));
 		$parser->expects($this->exactly(2))
 			->method('parse')
-			->will($this->onConsecutiveCalls($fileHeader, null));
+			->willReturnOnConsecutiveCalls($fileHeader, null);
 
-		$this->obj = $this->getMock('Tmont\Midi\Reporting\MultiFilePrinter', array('createFileObject'), array($formatter, $parser));
-		$this->obj->expects($this->any())
+		$printer = $this->getMockBuilder(MultiFilePrinter::class)
+			->onlyMethods([ 'createFileObject' ])
+			->setConstructorArgs([ $formatter, $parser ])
+			->getMock();
+		$printer->expects($this->exactly(3))
 			->method('createFileObject')
-			->will($this->returnValue($file));
+			->willReturn($file);
 
+		$printer->setParameter('max_file_size', 5);
 
-		$this->obj->setParameter('max_file_size', 5);
-
-		$this->assertTrue($this->obj->printNext());
-		$this->assertFalse($this->obj->printNext());
+		$this->assertTrue($printer->printNext());
+		$this->assertFalse($printer->printNext());
 	}
-
 }
-
-?>

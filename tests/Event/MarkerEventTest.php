@@ -2,21 +2,18 @@
 
 namespace Tmont\Midi\Tests\Event;
 
-use PHPUnit_Framework_TestCase;
+use PHPUnit\Framework\TestCase;
 use Tmont\Midi\Event\MarkerEvent;
 use Tmont\Midi\Event\MetaEventType;
 
-class MarkerEventTest extends PHPUnit_Framework_TestCase {
-	/**
-	 * @var MarkerEvent
-	 */
-	private $obj;
+class MarkerEventTest extends TestCase {
+	private ?MarkerEvent $obj;
 
-	public function setUp() {
+	public function setUp(): void {
 		$this->obj = new MarkerEvent('yay!');
 	}
 
-	public function tearDown() {
+	public function tearDown(): void {
 		$this->obj = null;
 	}
 
@@ -27,7 +24,4 @@ class MarkerEventTest extends PHPUnit_Framework_TestCase {
 	public function testGetSubtype() {
 		$this->assertSame(MetaEventType::MARKER, $this->obj->getSubtype());
 	}
-
 }
-
-?>

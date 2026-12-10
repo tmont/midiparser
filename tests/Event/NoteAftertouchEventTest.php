@@ -2,22 +2,19 @@
 
 namespace Tmont\Midi\Tests\Event;
 
-use PHPUnit_Framework_TestCase;
+use PHPUnit\Framework\TestCase;
 use Tmont\Midi\Event\EventType;
 use Tmont\Midi\Event\NoteAftertouchEvent;
 use Tmont\Midi\Util\Note;
 
-class NoteAftertouchEventTest extends PHPUnit_Framework_TestCase {
-	/**
-	 * @var NoteAftertouchEvent
-	 */
-	private $obj;
+class NoteAftertouchEventTest extends TestCase {
+	private ?NoteAftertouchEvent $obj;
 
-	public function setUp() {
+	public function setUp(): void {
 		$this->obj = new NoteAftertouchEvent(1, Note::A4, 0x64);
 	}
 
-	public function tearDown() {
+	public function tearDown(): void {
 		$this->obj = null;
 	}
 
@@ -28,7 +25,4 @@ class NoteAftertouchEventTest extends PHPUnit_Framework_TestCase {
 	public function testGetType() {
 		$this->assertSame(EventType::NOTE_AFTERTOUCH, $this->obj->getType());
 	}
-
 }
-
-?>

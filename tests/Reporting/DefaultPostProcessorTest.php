@@ -2,20 +2,18 @@
 
 namespace Tmont\Midi\Tests\Reporting;
 
-use PHPUnit_Framework_TestCase;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
+use PHPUnit\Framework\TestCase;
 use Tmont\Midi\Reporting\DefaultPostProcessor;
 
-class DefaultPostProcessorTest extends PHPUnit_Framework_TestCase {
-	/**
-	 * @var DefaultPostProcessor
-	 */
-	private $obj;
+class DefaultPostProcessorTest extends TestCase {
+	private ?DefaultPostProcessor $obj;
 
-	public function setUp() {
+	public function setUp(): void {
 		$this->obj = new DefaultPostProcessor();
 	}
 
-	public function tearDown() {
+	public function tearDown(): void {
 		$this->obj = null;
 	}
 
@@ -23,10 +21,8 @@ class DefaultPostProcessorTest extends PHPUnit_Framework_TestCase {
 		$this->assertNull($this->obj->setParameter('foo', 'bar'));
 	}
 
-	public function testExecute() {
-		$this->assertNull($this->obj->execute());
+	#[DoesNotPerformAssertions]
+	public function testExecuteDoesNothing() {
+		$this->obj->execute();
 	}
-
 }
-
-?>

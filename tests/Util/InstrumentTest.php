@@ -2,13 +2,13 @@
 
 namespace Tmont\Midi\Tests\Util;
 
-use PHPUnit_Framework_TestCase;
+use InvalidArgumentException;
+use PHPUnit\Framework\TestCase;
 use Tmont\Midi\Util\Instrument;
 
-class InstrumentTest extends PHPUnit_Framework_TestCase {
-
+class InstrumentTest extends TestCase {
 	public function testGetInstrumentNameThrowsInvalidArgumentException() {
-		$this->setExpectedException('InvalidArgumentException');
+		$this->expectException(InvalidArgumentException::class);
 		Instrument::getInstrumentName(-1);
 	}
 
@@ -148,7 +148,4 @@ class InstrumentTest extends PHPUnit_Framework_TestCase {
 			$this->assertEquals(Instrument::getInstrumentName($instrument), $name);
 		}
 	}
-
 }
-
-?>

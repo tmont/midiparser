@@ -2,13 +2,13 @@
 
 namespace Tmont\Midi\Tests\Event;
 
-use PHPUnit_Framework_TestCase;
+use InvalidArgumentException;
+use PHPUnit\Framework\TestCase;
 use Tmont\Midi\Event\EventType;
 
-class EventTypeTest extends PHPUnit_Framework_TestCase {
-
+class EventTypeTest extends TestCase {
 	public function testGetEventNameThrowsInvalidArgumentException() {
-		$this->setExpectedException('InvalidArgumentException');
+		$this->expectException(InvalidArgumentException::class);
 		EventType::getEventName(-1);
 	}
 
@@ -43,7 +43,4 @@ class EventTypeTest extends PHPUnit_Framework_TestCase {
 			$this->assertEquals(EventType::getEventName($event), $name);
 		}
 	}
-
 }
-
-?>

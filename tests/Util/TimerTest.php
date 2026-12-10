@@ -2,21 +2,20 @@
 
 namespace Tmont\Midi\Tests\Util;
 
-use PHPUnit_Framework_TestCase;
+use DomainException;
+use InvalidArgumentException;
+use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use Tmont\Midi\Util\Timer;
 
-class TimerTest extends PHPUnit_Framework_TestCase {
+class TimerTest extends TestCase {
+	private ?Timer $obj;
 
-	/**
-	 * @var Timer
-	 */
-	private $obj;
-
-	public function setUp() {
+	public function setUp(): void {
 		$this->obj = new Timer(240);
 	}
 
-	public function tearDown() {
+	public function tearDown(): void {
 		$this->obj = null;
 	}
 
@@ -71,20 +70,17 @@ class TimerTest extends PHPUnit_Framework_TestCase {
 	}
 
 	public function testConstructorThrowsInvalidArgumentException() {
-		$this->setExpectedException('InvalidArgumentException');
+		$this->expectException(InvalidArgumentException::class);
 		new Timer('foo');
 	}
 
 	public function testConstructorThrowsDomainException() {
-		$this->setExpectedException('DomainException');
+		$this->expectException(DomainException::class);
 		new Timer(0);
 	}
 
 	public function testResolveTripletThrowsRuntimeException() {
-		$this->setExpectedException('RuntimeException');
+		$this->expectException(RuntimeException::class);
 		$this->obj->resolveTriplet(100);
 	}
-
 }
-
-?>

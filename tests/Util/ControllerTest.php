@@ -2,13 +2,13 @@
 
 namespace Tmont\Midi\Tests\Util;
 
-use PHPUnit_Framework_TestCase;
+use InvalidArgumentException;
+use PHPUnit\Framework\TestCase;
 use Tmont\Midi\Util\Controller;
 
-class ControllerTest extends PHPUnit_Framework_TestCase {
-
+class ControllerTest extends TestCase {
 	public function testGetControllerNameThrowsInvalidArgumentException() {
-		$this->setExpectedException('InvalidArgumentException');
+		$this->expectException(InvalidArgumentException::class);
 		Controller::getControllerName('f00');
 	}
 
@@ -90,7 +90,4 @@ class ControllerTest extends PHPUnit_Framework_TestCase {
 			$this->assertEquals(Controller::getControllerName($controller), $name);
 		}
 	}
-
 }
-
-?>

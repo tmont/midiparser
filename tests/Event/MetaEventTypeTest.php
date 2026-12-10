@@ -2,11 +2,10 @@
 
 namespace Tmont\Midi\Tests\Event;
 
-use PHPUnit_Framework_TestCase;
+use PHPUnit\Framework\TestCase;
 use Tmont\Midi\Event\MetaEventType;
 
-class MetaEventTypeTest extends PHPUnit_Framework_TestCase {
-
+class MetaEventTypeTest extends TestCase {
 	public function testGetEventTypeNameWithUnknownEvent() {
 		$this->assertEquals('Unknown', MetaEventType::getEventTypeName(-1));
 	}
@@ -34,7 +33,4 @@ class MetaEventTypeTest extends PHPUnit_Framework_TestCase {
 			$this->assertEquals(MetaEventType::getEventTypeName($event), $name);
 		}
 	}
-
 }
-
-?>

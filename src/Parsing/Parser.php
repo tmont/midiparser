@@ -111,7 +111,7 @@ abstract class Parser {
 	 * @since 1.0
 	 *
 	 */
-	protected function setState($state) {
+	protected function setState($state): void {
 		$this->state = $state;
 	}
 
@@ -120,7 +120,7 @@ abstract class Parser {
 	 *
 	 * @param int $count
 	 * @param bool $throwOnEof Whether to throw a {@link ParseException} if EOF is encountered
-	 * @return binary
+	 * @return ?string Binary string
 	 * @throws {@link ParseException}
 	 * @since 1.0
 	 *

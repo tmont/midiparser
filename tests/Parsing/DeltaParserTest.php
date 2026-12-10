@@ -2,17 +2,15 @@
 
 namespace Tmont\Midi\Tests\Parsing;
 
-use PHPUnit_Framework_TestCase;
+use PHPUnit\Framework\TestCase;
+use Tmont\Midi\Delta;
 use Tmont\Midi\Parsing\DeltaParser;
 use Tmont\Midi\Parsing\ParseState;
 
-class DeltaParserTest extends PHPUnit_Framework_TestCase {
-	/**
-	 * @var DeltaParser
-	 */
-	private $obj;
+class DeltaParserTest extends TestCase {
+	private ?DeltaParser $obj;
 
-	public function tearDown() {
+	public function tearDown(): void {
 		$this->obj = null;
 	}
 
@@ -22,14 +20,14 @@ class DeltaParserTest extends PHPUnit_Framework_TestCase {
 	}
 
 	public function testParse() {
-		$this->obj = $this->getMock('Tmont\Midi\Parsing\DeltaParser', array('getDelta', 'getDeltaChunk'));
+		$this->obj = $this->createPartialMock(DeltaParser::class, array('getDelta', 'getDeltaChunk'));
 		$this->obj->expects($this->once())
 			->method('getDelta')
-			->will($this->returnValue(10));
+			->willReturn(10);
 		$this->obj->expects($this->once())
 			->method('getDeltaChunk')
 			->with(10)
-			->will($this->returnValue('bar'));
+			->willReturn('bar');
 
 		$this->assertEquals('bar', $this->obj->parse());
 	}
@@ -37,9 +35,6 @@ class DeltaParserTest extends PHPUnit_Framework_TestCase {
 	public function testGetDeltaChunk() {
 		$this->obj = new DeltaParser();
 		$chunk = $this->obj->getDeltaChunk(10);
-		$this->assertInstanceOf('Tmont\Midi\Delta', $chunk);
+		$this->assertInstanceOf(Delta::class, $chunk);
 	}
-
 }
-
-?>

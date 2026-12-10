@@ -42,13 +42,13 @@ class Track {
 	 * Appends an event to the track data
 	 *
 	 * @param Event $event
-	 * @param Delta $delta The delta to wait before firing the event; if not given
+	 * @param ?Delta $delta The delta to wait before firing the event; if not given
 	 *                      a delta of zero is assumed
 	 * @return Track A reference to $this
 	 * @since 1.0
 	 *
 	 */
-	public function appendEvent(Event $event, Delta $delta = null) {
+	public function appendEvent(Event $event, ?Delta $delta = null) {
 		if ($delta === null) {
 			$delta = new Delta(0);
 		}

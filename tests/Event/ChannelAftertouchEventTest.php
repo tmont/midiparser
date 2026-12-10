@@ -2,21 +2,18 @@
 
 namespace Tmont\Midi\Tests\Event;
 
-use PHPUnit_Framework_TestCase;
+use PHPUnit\Framework\TestCase;
 use Tmont\Midi\Event\ChannelAftertouchEvent;
 use Tmont\Midi\Event\EventType;
 
-class ChannelAftertouchEventTest extends PHPUnit_Framework_TestCase {
-	/**
-	 * @var ChannelAftertouchEvent
-	 */
-	private $obj;
+class ChannelAftertouchEventTest extends TestCase {
+	private ?ChannelAftertouchEvent $obj;
 
-	public function setUp() {
+	public function setUp(): void {
 		$this->obj = new ChannelAftertouchEvent(1, 0x64, 0x00);
 	}
 
-	public function tearDown() {
+	public function tearDown(): void {
 		$this->obj = null;
 	}
 
@@ -31,7 +28,4 @@ class ChannelAftertouchEventTest extends PHPUnit_Framework_TestCase {
 	public function testGetLength() {
 		$this->assertEquals(2, $this->obj->getLength());
 	}
-
 }
-
-?>

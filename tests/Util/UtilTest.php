@@ -2,11 +2,10 @@
 
 namespace Tmont\Midi\Tests\Util;
 
-use PHPUnit_Framework_TestCase;
+use PHPUnit\Framework\TestCase;
 use Tmont\Midi\Util\Util;
 
-class UtilTest extends PHPUnit_Framework_TestCase {
-
+class UtilTest extends TestCase {
 	public function testGetDeltaByteSequence() {
 		$this->assertEquals(pack('C2', 0x81, 0x7F), Util::getDeltaByteSequence(0xFF));
 		$this->assertEquals(pack('C', 0x69), Util::getDeltaByteSequence(0x69));
@@ -25,7 +24,4 @@ class UtilTest extends PHPUnit_Framework_TestCase {
 	public function testPackWithNullValues() {
 		$this->assertSame(pack('C2', 0x30, 0x20), Util::pack(0x30, 0x20, null));
 	}
-
 }
-
-?>

@@ -2,13 +2,13 @@
 
 namespace Tmont\Midi\Tests\Util;
 
-use PHPUnit_Framework_TestCase;
+use InvalidArgumentException;
+use PHPUnit\Framework\TestCase;
 use Tmont\Midi\Util\Key;
 
-class KeyTest extends PHPUnit_Framework_TestCase {
-
+class KeyTest extends TestCase {
 	public function testGetKeySignatureThrowsInvalidArgumentException() {
-		$this->setExpectedException('InvalidArgumentException');
+		$this->expectException(InvalidArgumentException::class);
 		Key::getKeySignature('f00', 'bar');
 	}
 
@@ -54,7 +54,4 @@ class KeyTest extends PHPUnit_Framework_TestCase {
 			$this->assertEquals(Key::getKeySignature($accidentals, $mode), $name);
 		}
 	}
-
 }
-
-?>

@@ -1,22 +1,28 @@
 <?php
 
+/** @noinspection HtmlDeprecatedTag,XmlDeprecatedElement,HtmlUnknownTarget,HtmlDeprecatedAttribute,HttpUrlsUsage */
+
 namespace Tmont\Midi\Tests\Reporting;
 
-use PHPUnit_Framework_TestCase;
+use PHPUnit\Framework\TestCase;
+use Tmont\Midi\Chunk;
+use Tmont\Midi\Delta;
+use Tmont\Midi\Event;
+use Tmont\Midi\Event\ChannelEvent;
+use Tmont\Midi\Event\MetaEvent;
+use Tmont\Midi\FileHeader;
 use Tmont\Midi\Reporting\HtmlFormatter;
+use Tmont\Midi\Reporting\HtmlPostProcessor;
+use Tmont\Midi\TrackHeader;
 
+class HtmlFormatterTest extends TestCase {
+	private ?HtmlFormatter $obj;
 
-class HtmlFormatterTest extends PHPUnit_Framework_TestCase {
-	/**
-	 * @var HtmlFormatter
-	 */
-	private $obj;
-
-	public function setUp() {
+	public function setUp(): void {
 		$this->obj = new HtmlFormatter();
 	}
 
-	public function tearDown() {
+	public function tearDown(): void {
 		$this->obj = null;
 	}
 
@@ -81,69 +87,69 @@ HTML;
 	}
 
 	public function testBeforeChunkWithChannelEvent() {
-		$chunk = $this->getMock('Tmont\Midi\Event\ChannelEvent', array('getType', 'getParamDescription'), array(), '', false);
+		$chunk = $this->createStub(ChannelEvent::class);
 		$this->assertEquals('', $this->obj->beforeChunk($chunk));
 	}
 
 	public function testBeforeChunkWithMetaEvent() {
-		$chunk = $this->getMock('Tmont\Midi\Event\MetaEvent', array('getSubType', 'getParamDescription'), array(), '', false);
+		$chunk = $this->createStub(MetaEvent::class);
 		$this->assertEquals('', $this->obj->beforeChunk($chunk));
 	}
 
 	public function testBeforeChunkWithDelta() {
-		$chunk = $this->getMock('Tmont\Midi\Delta', array(), array(), '', false);
+		$chunk = $this->createStub(Delta::class);
 		$this->assertEquals('', $this->obj->beforeChunk($chunk));
 	}
 
 	public function testBeforeChunkWithTrackHeader() {
-		$this->obj = $this->getMock('Tmont\Midi\Reporting\HtmlFormatter', array('formatOffset'));
-		$this->obj->expects($this->any())
+		$this->obj = $this->createPartialMock(HtmlFormatter::class, array('formatOffset'));
+		$this->obj->expects($this->once())
 			->method('formatOffset')
-			->will($this->returnValue('foo'));
+			->willReturn('foo');
 
-		$chunk = $this->getMock('Tmont\Midi\TrackHeader', array('getLength', 'toBinary'), array(), '', false);
-		$chunk->expects($this->any())
+		$chunk = $this->createPartialMock(TrackHeader::class, array('getLength', 'toBinary'));
+		$chunk->expects($this->once())
 			->method('toBinary')
-			->will($this->returnValue(pack('C', 0x64)));
-		$chunk->expects($this->any())
+			->willReturn(pack('C', 0x64));
+		$chunk->expects($this->once())
 			->method('getLength')
-			->will($this->returnValue(1));
+			->willReturn(1);
 
 		$this->assertEquals('<tr class="header">foo<td><tt>64</tt></td>', $this->obj->beforeChunk($chunk));
 	}
 
 	public function testBeforeChunkWithFileHeader() {
-		$this->obj = $this->getMock('Tmont\Midi\Reporting\HtmlFormatter', array('formatOffset'));
-		$this->obj->expects($this->any())
+		$this->obj = $this->createPartialMock(HtmlFormatter::class, array('formatOffset'));
+		$this->obj->expects($this->once())
 			->method('formatOffset')
-			->will($this->returnValue('foo'));
+			->willReturn('foo');
 
-		$chunk = $this->getMock('Tmont\Midi\FileHeader', array('getLength', 'toBinary'), array(), '', false);
-		$chunk->expects($this->any())
+		$chunk = $this->createPartialMock(FileHeader::class, array('getLength', 'toBinary'));
+		$chunk->expects($this->once())
 			->method('toBinary')
-			->will($this->returnValue(pack('C', 0x64)));
-		$chunk->expects($this->any())
+			->willReturn(pack('C', 0x64));
+		$chunk->expects($this->once())
 			->method('getLength')
-			->will($this->returnValue(1));
+			->willReturn(1);
 
 		$this->assertEquals('<tr class="header">foo<td><tt>64</tt></td>', $this->obj->beforeChunk($chunk));
 	}
 
 	public function testAfterChunk() {
-		$chunk = $this->getMock('Tmont\Midi\Chunk', array('getLength', 'toBinary', '__toString', 'getData'));
+		$chunk = $this->createStub(Chunk::class);
 		$this->assertEquals('</tr>', $this->obj->afterChunk($chunk));
 	}
 
 	public function testBeforeFileHeader() {
-		$chunk = $this->getMock('Tmont\Midi\FileHeader', array(), array(), '', false);
+		$chunk = $this->createStub(FileHeader::class);
 		$this->assertEquals("\t\t\t\t\t<tbody>\n", $this->obj->beforeFileHeader($chunk));
 	}
 
 	public function testFormatFileHeader() {
-		$chunk = $this->getMock('Tmont\Midi\FileHeader', array('getData'), array(), '', false);
-		$chunk->expects($this->any())
+		$chunk = $this->createPartialMock(FileHeader::class, array('getData'));
+		$chunk->expects($this->once())
 			->method('getData')
-			->will($this->returnValue(array('foo', 'bar', 'baz')));
+			->willReturn(array('foo', 'bar', 'baz'));
 
 		$this->assertEquals(
 			'<td><a name="file-header"></a>MIDI file format: foo, # of tracks: bar, Time division: baz</td>',
@@ -152,7 +158,7 @@ HTML;
 	}
 
 	public function testAfterFileHeader() {
-		$chunk = $this->getMock('Tmont\Midi\FileHeader', array(), array(), '', false);
+		$chunk = $this->createStub(FileHeader::class);
 		$this->assertEquals("\t\t\t\t\t</tbody>\n", $this->obj->afterFileHeader($chunk));
 	}
 
@@ -174,10 +180,10 @@ HTML;
 	}
 
 	public function testFormatTrackHeader() {
-		$chunk = $this->getMock('Tmont\Midi\TrackHeader', array('getData'), array(), '', false);
+		$chunk = $this->createPartialMock(TrackHeader::class, array('getData'));
 		$chunk->expects($this->once())
 			->method('getData')
-			->will($this->returnValue(array(10)));
+			->willReturn(array(10));
 
 		$this->assertEquals(
 			'<td>Track size: 10 bytes</td>',
@@ -186,33 +192,37 @@ HTML;
 	}
 
 	public function testBeforeEventWithNoDelta() {
-		$chunk = $this->getMock('Tmont\Midi\Event', array('getData', '__toString', 'getType', 'toBinary', 'getLength'));
+		$chunk = $this->createStub(Event::class);
 		$this->assertEquals('', $this->obj->beforeEvent($chunk));
 	}
 
-	public function testBeforeEventWithChannelEvent() {
-		$this->obj = $this->getMock('Tmont\Midi\Reporting\HtmlFormatter', array('formatOffset'));
+	private function setUpAndVerifyDetailForBeforeEvent(): void {
+		$this->obj = $this->createPartialMock(HtmlFormatter::class, array('formatOffset'));
 		$this->obj->expects($this->once())
 			->method('formatOffset')
-			->will($this->returnValue('foo'));
+			->willReturn('foo');
 
-		$delta = $this->getMock('Tmont\Midi\Delta', array('getData', 'toBinary', 'getLength'), array(), '', false);
+		$delta = $this->createPartialMock(Delta::class, array('getData', 'toBinary', 'getLength'));
 		$delta->expects($this->once())
 			->method('toBinary')
-			->will($this->returnValue(pack('C2', 0x81, 0x7F)));
+			->willReturn(pack('C2', 0x81, 0x7F));
 		$delta->expects($this->once())
 			->method('getLength')
-			->will($this->returnValue(2));
+			->willReturn(2);
 
 		$this->assertEquals('', $this->obj->beforeChunk($delta));
+	}
 
-		$event = $this->getMock('Tmont\Midi\Event\ChannelEvent', array('getType', 'getParamDescription', 'toBinary', 'getLength'), array(), '', false);
+	public function testBeforeEventWithChannelEvent() {
+		$this->setUpAndVerifyDetailForBeforeEvent();
+
+		$event = $this->createPartialMock(ChannelEvent::class, array('getType', 'getParamDescription', 'toBinary', 'getLength'));
 		$event->expects($this->once())
 			->method('toBinary')
-			->will($this->returnValue(pack('C8', 0x80, 0x40, 0x00, 0x00, 0x00, 0x90, 0x87, 0xA9)));
+			->willReturn(pack('C8', 0x80, 0x40, 0x00, 0x00, 0x00, 0x90, 0x87, 0xA9));
 		$event->expects($this->once())
 			->method('getLength')
-			->will($this->returnValue(2));
+			->willReturn(2);
 
 		$expected = '<tr class="channel">foo<td><tt><span class="delta">81 7F</span> 80 40 00 00 00 90<br />87 A9</tt></td>';
 
@@ -220,29 +230,15 @@ HTML;
 	}
 
 	public function testBeforeEventWithMetaEvent() {
-		//this could probably be extracted since it's identical to testBeforeEventWithChannelEvent...
-		$this->obj = $this->getMock('Tmont\Midi\Reporting\HtmlFormatter', array('formatOffset'));
-		$this->obj->expects($this->once())
-			->method('formatOffset')
-			->will($this->returnValue('foo'));
+		$this->setUpAndVerifyDetailForBeforeEvent();
 
-		$delta = $this->getMock('Tmont\Midi\Delta', array('getData', 'toBinary', 'getLength'), array(), '', false);
-		$delta->expects($this->once())
-			->method('toBinary')
-			->will($this->returnValue(pack('C2', 0x81, 0x7F)));
-		$delta->expects($this->once())
-			->method('getLength')
-			->will($this->returnValue(2));
-
-		$this->assertEquals('', $this->obj->beforeChunk($delta));
-
-		$event = $this->getMock('Tmont\Midi\Event\MetaEvent', array('getSubtype', 'getParamDescription', 'toBinary', 'getLength'), array(), '', false);
+		$event = $this->createPartialMock(MetaEvent::class, array('getSubtype', 'getParamDescription', 'toBinary', 'getLength'));
 		$event->expects($this->once())
 			->method('toBinary')
-			->will($this->returnValue(pack('C8', 0x80, 0x40, 0x00, 0x00, 0x00, 0x90, 0x87, 0xA9)));
+			->willReturn(pack('C8', 0x80, 0x40, 0x00, 0x00, 0x00, 0x90, 0x87, 0xA9));
 		$event->expects($this->once())
 			->method('getLength')
-			->will($this->returnValue(2));
+			->willReturn(2);
 
 		$expected = '<tr class="meta">foo<td><tt><span class="delta">81 7F</span> 80 40 00 00 00 90<br />87 A9</tt></td>';
 
@@ -250,22 +246,22 @@ HTML;
 	}
 
 	public function testFormatEventWithNoDelta() {
-		$chunk = $this->getMock('Tmont\Midi\Event', array('getData', '__toString', 'getType', 'toBinary', 'getLength'));
+		$chunk = $this->createStub(Event::class);
 		$this->assertEquals('', $this->obj->formatEvent($chunk));
 	}
 
 	public function testFormatEvent() {
-		$delta = $this->getMock('Tmont\Midi\Delta', array('getData'), array(), '', false);
+		$delta = $this->createPartialMock(Delta::class, array('getData'));
 		$delta->expects($this->once())
 			->method('getData')
-			->will($this->returnValue(array(10)));
+			->willReturn(array(10));
 
 		$this->assertEquals('', $this->obj->beforeChunk($delta));
 
-		$chunk = $this->getMock('Tmont\Midi\Event', array('getData', '__toString', 'getType', 'toBinary', 'getLength'));
+		$chunk = $this->createPartialMock(Event::class, array('getData', '__toString', 'getType', 'toBinary', 'getLength'));
 		$chunk->expects($this->once())
 			->method('__toString')
-			->will($this->returnValue('foo'));
+			->willReturn('foo');
 
 		$this->assertEquals(
 			'<td><span class="delta">[10 ticks]</span> foo</td>',
@@ -295,7 +291,7 @@ HTML;
 </html>
 HTML;
 
-		$this->assertRegExp("@$expected@", $this->obj->afterFile(10, 11));
+		$this->assertMatchesRegularExpression("@$expected@", $this->obj->afterFile(10, 11));
 	}
 
 	public function testAfterFileWithMultiFile() {
@@ -318,13 +314,10 @@ HTML;
 
 		$this->obj = new HtmlFormatter();
 		$this->obj->setMultiFile(true);
-		$this->assertRegExp("@$expected@", $this->obj->afterFile(10, 11));
+		$this->assertMatchesRegularExpression("@$expected@", $this->obj->afterFile(10, 11));
 	}
 
 	public function testGetPostProcessor() {
-		$this->assertInstanceOf('Tmont\Midi\Reporting\HtmlPostProcessor', $this->obj->getPostProcessor());
+		$this->assertInstanceOf(HtmlPostProcessor::class, $this->obj->getPostProcessor());
 	}
-
 }
-
-?>

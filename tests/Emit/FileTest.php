@@ -2,41 +2,46 @@
 
 namespace Tmont\Midi\Tests\Emit;
 
-use PHPUnit_Framework_TestCase;
+use PhpUnit\Framework\TestCase;
+use SplFileObject;
+use SplTempFileObject;
 use Tmont\Midi\Emit\File;
 use Tmont\Midi\Emit\Track;
+use Tmont\Midi\FileHeader;
+use Tmont\Midi\MidiException;
+use Tmont\Midi\Util\Timer;
 
-class FileTest extends PHPUnit_Framework_TestCase {
+class FileTest extends TestCase {
 
-	/**
-	 * @var File
-	 */
-	private $obj;
+	private ?File $obj;
 
-	protected function setUp() {
+	protected function setUp(): void {
 		$this->obj = new File(240);
 	}
 
-	protected function tearDown() {
+	protected function tearDown(): void {
 		$this->obj = null;
 	}
 
 	public function testGetDataForFormat0() {
-		$track = $this->getMock('Tmont\Midi\Emit\Track', array('getData'));
+		$track = $this->createPartialMock(Track::class, array('getData'));
 		$track->expects($this->once())
 			->method('getData')
-			->will($this->returnValue('track data'));
+			->willReturn('track data');
 
-		$fileHeader = $this->getMock('Tmont\Midi\FileHeader', array('toBinary'), array(), '', false);
+		$fileHeader = $this->createPartialMock(FileHeader::class, array('toBinary'));
 		$fileHeader->expects($this->once())
 			->method('toBinary')
-			->will($this->returnValue('file header|'));
+			->willReturn('file header|');
 
-		$this->obj = $this->getMock('Tmont\Midi\Emit\File', array('createFileHeader'), array(240));
+		$this->obj = $this->getMockBuilder(File::class)
+			->onlyMethods(['createFileHeader'])
+			->setConstructorArgs([ 240 ])
+			->getMock();
 		$this->obj->expects($this->once())
 			->method('createFileHeader')
 			->with(0, 1, 240)
-			->will($this->returnValue($fileHeader));
+			->willReturn($fileHeader);
 
 		$this->obj->addTrack($track);
 
@@ -44,26 +49,29 @@ class FileTest extends PHPUnit_Framework_TestCase {
 	}
 
 	public function testGetDataForFormat1() {
-		$track1 = $this->getMock('Tmont\Midi\Emit\Track', array('getData'));
+		$track1 = $this->createPartialMock(Track::class, array('getData'));
 		$track1->expects($this->once())
 			->method('getData')
-			->will($this->returnValue('track 1 data|'));
+			->willReturn('track 1 data|');
 
-		$track2 = $this->getMock('Tmont\Midi\Emit\Track', array('getData'));
+		$track2 = $this->createPartialMock(Track::class, array('getData'));
 		$track2->expects($this->once())
 			->method('getData')
-			->will($this->returnValue('track 2 data'));
+			->willReturn('track 2 data');
 
-		$fileHeader = $this->getMock('Tmont\Midi\FileHeader', array('toBinary'), array(), '', false);
+		$fileHeader = $this->createPartialMock(FileHeader::class, array('toBinary'));
 		$fileHeader->expects($this->once())
 			->method('toBinary')
-			->will($this->returnValue('file header|'));
+			->willReturn('file header|');
 
-		$this->obj = $this->getMock('Tmont\Midi\Emit\File', array('createFileHeader'), array(240));
+		$this->obj = $this->getMockBuilder(File::class)
+			->onlyMethods([ 'createFileHeader' ])
+			->setConstructorArgs([ 240 ])
+			->getMock();
 		$this->obj->expects($this->once())
 			->method('createFileHeader')
 			->with(1, 2, 240)
-			->will($this->returnValue($fileHeader));
+			->willReturn($fileHeader);
 
 		$this->obj->addTrack($track1);
 		$this->obj->addTrack($track2);
@@ -72,51 +80,57 @@ class FileTest extends PHPUnit_Framework_TestCase {
 	}
 
 	public function testGetDataWithZeroTracks() {
-		$this->setExpectedException('Tmont\Midi\MidiException', 'No tracks have been added');
+		$this->expectException(MidiException::class);
+		$this->expectExceptionMessageIs('No tracks have been added');
 		$this->obj->getData();
 	}
 
 	public function testGetDataForFormat0AndMultipleTracks() {
 		$this->obj = new File(240, 0);
-		$this->obj->addTrack(new Track(0));
-		$this->obj->addTrack(new Track(0));
+		$this->obj->addTrack(new Track());
+		$this->obj->addTrack(new Track());
 
-		$this->setExpectedException('Tmont\Midi\MidiException', 'Cannot have multiple tracks in MIDI format 0');
+		$this->expectException(MidiException::class);
+		$this->expectExceptionMessageIs('Cannot have multiple tracks in MIDI format 0');
 		$this->obj->getData();
 	}
 
 	public function testCreateFileObject() {
 		$file = dirname(__DIR__) . '/data/file.txt';
-		$this->assertInstanceOf('SplFileObject', $this->obj->createFileObject($file));
+		$this->assertInstanceOf(SplFileObject::class, $this->obj->createFileObject($file));
 	}
 
 	public function testCreateFileHeader() {
-		$this->assertInstanceOf('Tmont\Midi\FileHeader', $this->obj->createFileHeader(0, 1, 240));
+		$this->assertInstanceOf(FileHeader::class, $this->obj->createFileHeader(0, 1, 240));
 	}
 
 	public function testSave() {
-		$file = $this->getMock('SplTempFileObject', array('fwrite'));
+		$file = $this->getMockBuilder(SplTempFileObject::class)
+			->enableOriginalConstructor()
+			->onlyMethods([ 'fwrite' ])
+			->getMock();
 		$file->expects($this->once())
 			->method('fwrite')
 			->with('foofy', 5);
 
-		$this->obj = $this->getMock('Tmont\Midi\Emit\File', array('createFileObject', 'getData'), array(), '', false);
+		$this->obj = $this->getMockBuilder(File::class)
+			->disableOriginalConstructor()
+			->onlyMethods([ 'createFileObject', 'getData' ])
+			->getMock();
 		$this->obj->expects($this->once())
 			->method('createFileObject')
 			->with('some kind of file')
-			->will($this->returnValue($file));
+			->willReturn($file);
 		$this->obj->expects($this->once())
 			->method('getData')
-			->will($this->returnValue('foofy'));
+			->willReturn('foofy');
 
 		$this->assertEquals(5, $this->obj->save('some kind of file'));
 	}
 
 	public function testGetTimer() {
 		$timer = $this->obj->getTimer();
-		$this->assertInstanceOf('Tmont\Midi\Util\Timer', $timer);
+		$this->assertInstanceOf(Timer::class, $timer);
 		$this->assertEquals(240, $timer->getTimeDivision());
 	}
 }
-
-?>

@@ -2,21 +2,21 @@
 
 namespace Tmont\Midi\Tests;
 
-use PHPUnit_Framework_TestCase;
+use PHPUnit\Framework\TestCase;
 use Tmont\Midi\FileHeader;
 
-class FileHeaderTest extends PHPUnit_Framework_TestCase {
+class FileHeaderTest extends TestCase {
 
 	/**
 	 * @var FileHeader
 	 */
 	private $obj;
 
-	public function setUp() {
+	public function setUp(): void {
 		$this->obj = new FileHeader(1, 12, 0x2460);
 	}
 
-	public function tearDown() {
+	public function tearDown(): void {
 		$this->obj = null;
 	}
 

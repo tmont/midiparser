@@ -2,22 +2,19 @@
 
 namespace Tmont\Midi\Tests\Event;
 
-use PHPUnit_Framework_TestCase;
+use PHPUnit\Framework\TestCase;
 use Tmont\Midi\Event\KeySignatureEvent;
 use Tmont\Midi\Event\MetaEventType;
 use Tmont\Midi\Util\Key;
 
-class KeySignatureEventTest extends PHPUnit_Framework_TestCase {
-	/**
-	 * @var KeySignatureEvent
-	 */
-	private $obj;
+class KeySignatureEventTest extends TestCase {
+	private ?KeySignatureEvent $obj;
 
-	public function setUp() {
+	public function setUp(): void {
 		$this->obj = new KeySignatureEvent(0xFD, 0x01);
 	}
 
-	public function tearDown() {
+	public function tearDown(): void {
 		$this->obj = null;
 	}
 
@@ -28,7 +25,4 @@ class KeySignatureEventTest extends PHPUnit_Framework_TestCase {
 	public function testGetSubtype() {
 		$this->assertSame(MetaEventType::KEY_SIGNATURE, $this->obj->getSubtype());
 	}
-
 }
-
-?>

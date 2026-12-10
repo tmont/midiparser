@@ -2,20 +2,23 @@
 
 namespace Tmont\Midi\Tests\Reporting;
 
-use PHPUnit_Framework_TestCase;
+use PHPUnit\Framework\TestCase;
+use Tmont\Midi\Chunk;
+use Tmont\Midi\Delta;
+use Tmont\Midi\Event;
+use Tmont\Midi\FileHeader;
+use Tmont\Midi\Reporting\DefaultPostProcessor;
 use Tmont\Midi\Reporting\Formatter;
+use Tmont\Midi\TrackHeader;
 
-class FormatterTest extends PHPUnit_Framework_TestCase {
-	/**
-	 * @var Formatter
-	 */
-	private $obj;
+class FormatterTest extends TestCase {
+	private ?Formatter $obj;
 
-	public function setUp() {
+	public function setUp(): void {
 		$this->obj = new Formatter();
 	}
 
-	public function tearDown() {
+	public function tearDown(): void {
 		$this->obj = null;
 	}
 
@@ -24,17 +27,17 @@ class FormatterTest extends PHPUnit_Framework_TestCase {
 	}
 
 	public function testBeforeFileHeader() {
-		$fileHeader = $this->getMock('Tmont\Midi\FileHeader', array(), array(), '', false);
+		$fileHeader = $this->createStub(FileHeader::class);
 		$this->assertNull($this->obj->beforeFileHeader($fileHeader));
 	}
 
 	public function testFormatFileHeader() {
-		$fileHeader = $this->getMock('Tmont\Midi\FileHeader', array(), array(), '', false);
+		$fileHeader = $this->createStub(FileHeader::class);
 		$this->assertNull($this->obj->formatFileHeader($fileHeader));
 	}
 
 	public function testAfterFileHeader() {
-		$fileHeader = $this->getMock('Tmont\Midi\FileHeader', array(), array(), '', false);
+		$fileHeader = $this->createStub(FileHeader::class);
 		$this->assertNull($this->obj->afterFileHeader($fileHeader));
 	}
 
@@ -43,47 +46,47 @@ class FormatterTest extends PHPUnit_Framework_TestCase {
 	}
 
 	public function testBeforeTrackHeader() {
-		$trackHeader = $this->getMock('Tmont\Midi\TrackHeader', array(), array(), '', false);
+		$trackHeader = $this->createStub(TrackHeader::class);
 		$this->assertNull($this->obj->beforeTrackHeader($trackHeader));
 	}
 
 	public function testFormatTrackHeader() {
-		$trackHeader = $this->getMock('Tmont\Midi\TrackHeader', array(), array(), '', false);
+		$trackHeader = $this->createStub(TrackHeader::class);
 		$this->assertNull($this->obj->formatTrackHeader($trackHeader));
 	}
 
 	public function testAfterTrackHeader() {
-		$trackHeader = $this->getMock('Tmont\Midi\TrackHeader', array(), array(), '', false);
+		$trackHeader = $this->createStub(TrackHeader::class);
 		$this->assertNull($this->obj->afterTrackHeader($trackHeader));
 	}
 
 	public function testBeforeDelta() {
-		$delta = $this->getMock('Tmont\Midi\Delta', array(), array(), '', false);
+		$delta = $this->createStub(Delta::class);
 		$this->assertNull($this->obj->beforeDelta($delta));
 	}
 
 	public function testFormatDelta() {
-		$delta = $this->getMock('Tmont\Midi\Delta', array(), array(), '', false);
+		$delta = $this->createStub(Delta::class);
 		$this->assertNull($this->obj->formatDelta($delta));
 	}
 
 	public function testAfterDelta() {
-		$delta = $this->getMock('Tmont\Midi\Delta', array(), array(), '', false);
+		$delta = $this->createStub(Delta::class);
 		$this->assertNull($this->obj->afterDelta($delta));
 	}
 
 	public function testBeforeEvent() {
-		$event = $this->getMock('Tmont\Midi\Event', array('getType', 'getData', '__toString', 'toBinary', 'getLength'));
+		$event = $this->createStub(Event::class);
 		$this->assertNull($this->obj->beforeEvent($event));
 	}
 
 	public function testFormatEvent() {
-		$event = $this->getMock('Tmont\Midi\Event', array('getType', 'getData', '__toString', 'toBinary', 'getLength'));
+		$event = $this->createStub(Event::class);
 		$this->assertNull($this->obj->formatEvent($event));
 	}
 
 	public function testAfterEvent() {
-		$event = $this->getMock('Tmont\Midi\Event', array('getType', 'getData', '__toString', 'toBinary', 'getLength'));
+		$event = $this->createStub(Event::class);
 		$this->assertNull($this->obj->afterEvent($event));
 	}
 
@@ -96,19 +99,16 @@ class FormatterTest extends PHPUnit_Framework_TestCase {
 	}
 
 	public function testBeforeChunk() {
-		$chunk = $this->getMock('Tmont\Midi\Chunk', array('getData', '__toString', 'toBinary', 'getLength'));
+		$chunk = $this->createStub(Chunk::class);
 		$this->assertNull($this->obj->beforeChunk($chunk));
 	}
 
 	public function testAfterChunk() {
-		$chunk = $this->getMock('Tmont\Midi\Chunk', array('getData', '__toString', 'toBinary', 'getLength'));
+		$chunk = $this->createStub(Chunk::class);
 		$this->assertNull($this->obj->afterChunk($chunk));
 	}
 
 	public function testGetPostProcessor() {
-		$this->assertInstanceOf('Tmont\Midi\Reporting\DefaultPostProcessor', $this->obj->getPostProcessor());
+		$this->assertInstanceOf(DefaultPostProcessor::class, $this->obj->getPostProcessor());
 	}
-
 }
-
-?>

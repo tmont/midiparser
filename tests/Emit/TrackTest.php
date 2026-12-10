@@ -2,51 +2,53 @@
 
 namespace Tmont\Midi\Tests\Emit;
 
-use PHPUnit_Framework_TestCase;
+use PHPUnit\Framework\TestCase;
+use Tmont\Midi\Delta;
 use Tmont\Midi\Emit\Track;
+use Tmont\Midi\Event;
+use Tmont\Midi\TrackHeader;
 
-class TrackTest extends PHPUnit_Framework_TestCase {
-	/**
-	 * @var Track
-	 */
-	private $obj;
+class TrackTest extends TestCase {
+	private ?Track $obj;
 
-	public function setUp() {
+	public function setUp(): void {
 		$this->obj = new Track();
 	}
 
-	public function tearDown() {
+	public function tearDown(): void {
 		$this->obj = null;
 	}
 
 	public function testGetData() {
-		$delta = $this->getMock('Tmont\Midi\Delta', array('getLength', 'toBinary'), array(), '', false);
+		$delta = $this->createPartialMock(Delta::class, array('getLength', 'toBinary'));
 		$delta->expects($this->once())
 			->method('getLength')
-			->will($this->returnValue(1));
+			->willReturn(1);
 		$delta->expects($this->once())
 			->method('toBinary')
-			->will($this->returnValue('delta|'));
+			->willReturn('delta|');
 
-		$event = $this->getMock('Tmont\Midi\Event', array('getLength', 'toBinary', '__toString', 'getData', 'getType'), array(), '', false);
+		$event = $this->createPartialMock(Event::class, array('getLength', 'toBinary', '__toString', 'getData', 'getType'));
 		$event->expects($this->once())
 			->method('getLength')
-			->will($this->returnValue(4));
+			->willReturn(4);
 		$event->expects($this->once())
 			->method('toBinary')
-			->will($this->returnValue('event'));
+			->willReturn('event');
 
-		$trackHeader = $this->getMock('Tmont\Midi\TrackHeader', array('toBinary'), array(), '', false);
+		$trackHeader = $this->createPartialMock(TrackHeader::class, array('toBinary'));
 		$trackHeader->expects($this->once())
 			->method('toBinary')
-			->will($this->returnValue('track header|'));
+			->willReturn('track header|');
 
 
-		$this->obj = $this->getMock('Tmont\Midi\Emit\Track', array('createTrackHeader'));
+		$this->obj = $this->getMockBuilder(Track::class)
+			->onlyMethods(array('createTrackHeader'))
+			->getMock();
 		$this->obj->expects($this->once())
 			->method('createTrackHeader')
 			->with(5)
-			->will($this->returnValue($trackHeader));
+			->willReturn($trackHeader);
 
 		$this->obj->appendEvent($event, $delta);
 
@@ -54,16 +56,13 @@ class TrackTest extends PHPUnit_Framework_TestCase {
 	}
 
 	public function testAppendEventWithoutDelta() {
-		$event = $this->getMock('Tmont\Midi\Event', array('getLength', 'toBinary', '__toString', 'getData', 'getType'), array(), '', false);
-		$this->assertInstanceOf('Tmont\Midi\Emit\Track', $this->obj->appendEvent($event));
+		$event = $this->createStub(Event::class);
+		$this->assertInstanceOf(Track::class, $this->obj->appendEvent($event));
 	}
 
 	public function testCreateTrackHeader() {
 		$header = $this->obj->createTrackHeader(2);
-		$this->assertInstanceOf('Tmont\Midi\TrackHeader', $header);
+		$this->assertInstanceOf(TrackHeader::class, $header);
 		$this->assertEquals(2, $header->getSize());
 	}
-
 }
-
-?>

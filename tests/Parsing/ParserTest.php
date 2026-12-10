@@ -1,63 +1,85 @@
 <?php
 
+/** @noinspection PhpMultipleClassesDeclarationsInOneFile */
+
 namespace Tmont\Midi\Tests\Parsing;
 
-use PHPUnit_Framework_TestCase;
+use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
+use PHPUnit\Framework\TestCase;
+use SplFileObject;
+use SplTempFileObject;
+use Tmont\Midi\Parsing\ParseException;
 use Tmont\Midi\Parsing\ParseState;
 use Tmont\Midi\Parsing\Parser;
 
-class ParserTest extends PHPUnit_Framework_TestCase {
-	/**
-	 * @var Parser
-	 */
-	private $obj;
+class ParserTest extends TestCase {
+	private ?Parser $obj = null;
 
-	public function setUp() {
-		$this->obj = $this->getMock('Tmont\Midi\Parsing\Parser', array('parse'));
-	}
-
-	public function tearDown() {
+	public function tearDown(): void {
 		$this->obj = null;
 	}
 
+	private function createEmptyParser(): Parser {
+		return new class extends Parser {
+			public function parse() {}
+		};
+	}
+
+	private function createFileStub(array $mockedMethods): SplTempFileObject & Stub {
+		/** @var SplTempFileObject & Stub $file */
+		$file = $this->getStubBuilder(SplTempFileObject::class)
+			->onlyMethods($mockedMethods)
+			->getStub();
+
+		return $file;
+	}
+
+	private function createFileMock(array $mockedMethods): SplTempFileObject&MockObject {
+		return $this->getMockBuilder(SplTempFileObject::class)
+			->onlyMethods($mockedMethods)
+			->getMock();
+	}
+
 	public function testCreateFileObject() {
-		$this->assertInstanceOf('SplFileObject', $this->obj->createFileObject(__FILE__));
+		$this->assertInstanceOf(SplFileObject::class, $this->createEmptyParser()->createFileObject(__FILE__));
 	}
 
 	public function testLoad() {
-		//see http://www.phpunit.de/ticket/1046 for why we're mocking fgets() for no reason
-		$file = $this->getMock('SplTempFileObject', array('fgets'));
+		$file = $this->createStub(SplTempFileObject::class);
 
-		$this->obj = $this->getMock('Tmont\Midi\Parsing\Parser', array('parse', 'createFileObject'));
+		$this->obj = $this->createPartialMock(Parser::class, array('parse', 'createFileObject'));
 		$this->obj->expects($this->once())
 			->method('createFileObject')
 			->with(__FILE__)
-			->will($this->returnValue($file));
+			->willReturn($file);
 
 		$this->obj->load(__FILE__);
 	}
 
 	public function testSetFile() {
-		//see http://www.phpunit.de/ticket/1046 for why we're mocking fgets() for no reason
-		$file = $this->getMock('SplTempFileObject', array('fgets'));
+		$file = $this->createFileStub([ 'fgets' ]);
+
+		$this->obj = $this->createPartialMock(Parser::class, array('parse', 'afterSetFile'));
+		$this->obj->expects($this->once())->method('afterSetFile');
 		$this->obj->setFile($file);
 	}
 
 	public function testGetSetState() {
 		$this->obj = new FakeParser();
 		$this->assertEquals(ParseState::EOF, $this->obj->getState());
-		$this->obj->testSetState(-1);
+		$this->obj->testSetState();
 		$this->assertEquals(-1, $this->obj->getState());
 	}
 
 	public function testReadWithSuccess() {
-		$file = $this->getMock('SplTempFileObject', array('fgetc', 'valid'));
+		$file = $this->createFileMock([ 'fgetc', 'valid' ]);
 		$file->expects($this->exactly(2))
 			->method('fgetc')
-			->will($this->onConsecutiveCalls('x', 'y'));
+			->willReturnOnConsecutiveCalls('x', 'y');
 		$file->expects($this->atLeastOnce())
 			->method('valid')
-			->will($this->returnValue(true));
+			->willReturn(true);
 
 		$this->obj = new FakeParser();
 		$this->obj->setFile($file);
@@ -65,13 +87,13 @@ class ParserTest extends PHPUnit_Framework_TestCase {
 	}
 
 	public function testReadWithLessThanExpectedCount() {
-		$file = $this->getMock('SplTempFileObject', array('fgetc', 'valid'));
+		$file = $this->createFileMock([ 'fgetc', 'valid' ]);
 		$file->expects($this->once())
 			->method('fgetc')
-			->will($this->returnValue('x'));
+			->willReturn('x');
 		$file->expects($this->exactly(2))
 			->method('valid')
-			->will($this->onConsecutiveCalls(true, false));
+			->willReturnOnConsecutiveCalls(true, false);
 
 		$this->obj = new FakeParser();
 		$this->obj->setFile($file);
@@ -79,31 +101,32 @@ class ParserTest extends PHPUnit_Framework_TestCase {
 	}
 
 	public function testReadWithEpicFail() {
-		$file = $this->getMock('SplTempFileObject', array('fgetc', 'valid'));
+		$file = $this->createFileMock([ 'fgetc', 'valid' ]);
 		$file->expects($this->once())
 			->method('fgetc')
-			->will($this->returnValue('x'));
+			->willReturn('x');
 		$file->expects($this->exactly(2))
 			->method('valid')
-			->will($this->onConsecutiveCalls(true, false));
+			->willReturnOnConsecutiveCalls(true, false);
 
 		$this->obj = new FakeParser();
 		$this->obj->setFile($file);
 
-		$this->setExpectedException('Tmont\Midi\Parsing\ParseException', 'Unexpected EOF');
+		$this->expectException(ParseException::class);
+		$this->expectExceptionMessageIs('Unexpected EOF');
 		$this->obj->testReadTrue();
 	}
 
 	public function testGetDelta() {
-		$file = $this->getMock('SplTempFileObject', array('valid'));
-		$file->expects($this->any())
+		$file = $this->createFileMock([ 'valid' ]);
+		$file->expects($this->exactly(2))
 			->method('valid')
-			->will($this->returnValue(true));
+			->willReturn(true);
 
-		$this->obj = $this->getMock('Tmont\Midi\Tests\Parsing\FakeParser', array('read'));
+		$this->obj = $this->createPartialMock(FakeParser::class, [ 'read' ]);
 		$this->obj->expects($this->exactly(2))
 			->method('read')
-			->will($this->onConsecutiveCalls(pack('C', 0x81), pack('C', 0x7F)));
+			->willReturnOnConsecutiveCalls(pack('C', 0x81), pack('C', 0x7F));
 
 		$this->obj->setFile($file);
 
@@ -111,33 +134,27 @@ class ParserTest extends PHPUnit_Framework_TestCase {
 	}
 
 	public function testDefaultState() {
-		$this->assertEquals(ParseState::EOF, $this->obj->getState());
+		$this->assertEquals(ParseState::EOF, $this->createEmptyParser()->getState());
 	}
 
 }
 
 class FakeParser extends Parser {
+	public function parse() {}
 
-	public function parse() {
-
-	}
-
-	public function testGetDelta() {
+	public function testGetDelta(): int {
 		return $this->getDelta();
 	}
 
-	public function testReadFalse() {
+	public function testReadFalse(): ?string {
 		return $this->read(2);
 	}
 
-	public function testReadTrue() {
+	public function testReadTrue(): ?string {
 		return $this->read(2, true);
 	}
 
-	public function testSetState() {
+	public function testSetState(): void {
 		$this->setState(-1);
 	}
-
 }
-
-?>

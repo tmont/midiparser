@@ -2,21 +2,18 @@
 
 namespace Tmont\Midi\Tests\Event;
 
-use PHPUnit_Framework_TestCase;
+use PHPUnit\Framework\TestCase;
 use Tmont\Midi\Event\MetaEventType;
 use Tmont\Midi\Event\SequenceNumberEvent;
 
-class SequenceNumberEventTest extends PHPUnit_Framework_TestCase {
-	/**
-	 * @var SequenceNumberEvent
-	 */
-	private $obj;
+class SequenceNumberEventTest extends TestCase {
+	private ?SequenceNumberEvent $obj;
 
-	public function setUp() {
+	public function setUp(): void {
 		$this->obj = new SequenceNumberEvent(13, 216);
 	}
 
-	public function tearDown() {
+	public function tearDown(): void {
 		$this->obj = null;
 	}
 
@@ -27,7 +24,4 @@ class SequenceNumberEventTest extends PHPUnit_Framework_TestCase {
 	public function testGetSubtype() {
 		$this->assertSame(MetaEventType::SEQUENCE_NUMBER, $this->obj->getSubtype());
 	}
-
 }
-
-?>
