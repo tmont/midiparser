@@ -1,45 +1,48 @@
 <?php
 
-	/**
-	 * \Tmont\Midi\Reporting\DefaultPostProcessor
-	 *
-	 * @package    Midi
-	 * @subpackage Reporting
-	 * @copyright  © 2009 Tommy Montgomery <http://phpmidiparser.com/>
-	 * @since      1.0
-	 */
+/**
+ * \Tmont\Midi\Reporting\DefaultPostProcessor
+ *
+ * @package    Midi
+ * @subpackage Reporting
+ * @copyright  © 2009 Tommy Montgomery <http://phpmidiparser.com/>
+ * @since      1.0
+ */
 
-	namespace Tmont\Midi\Reporting;
+namespace Tmont\Midi\Reporting;
+
+/**
+ * Empty post processor
+ *
+ * @package    Midi
+ * @subpackage Reporting
+ * @since      1.0
+ */
+class DefaultPostProcessor implements PostProcessor {
 
 	/**
-	 * Empty post processor
+	 * Constructor
 	 *
-	 * @package    Midi
-	 * @subpackage Reporting
-	 * @since      1.0
+	 * @since 1.0
 	 */
-	class DefaultPostProcessor implements PostProcessor {
-		
-		/**
-		 * Constructor
-		 *
-		 * @since 1.0
-		 */
-		public function __construct() {}
-		
-		/**
-		 * @since 1.0
-		 *
-		 * @param  string $key
-		 * @param  string $value
-		 */
-		public function setParameter($key, $value) {}
-		
-		/**
-		 * @since 1.0
-		 */
-		public function execute() {}
-		
+	public function __construct() {
 	}
+
+	/**
+	 * @param string $key
+	 * @param string $value
+	 * @since 1.0
+	 *
+	 */
+	public function setParameter($key, $value) {
+	}
+
+	/**
+	 * @since 1.0
+	 */
+	public function execute() {
+	}
+
+}
 
 ?>
