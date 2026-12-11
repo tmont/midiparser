@@ -5,8 +5,7 @@
  *
  * @package    Midi
  * @subpackage Event
- * @copyright  � 2009 Tommy Montgomery <http://phpmidiparser.com/>
- * @since      1.0
+ * @copyright  © 2009 Tommy Montgomery
  */
 
 namespace Tmont\Midi\Event;
@@ -18,8 +17,7 @@ use InvalidArgumentException;
  *
  * @package    Midi
  * @subpackage Event
- * @copyright  � 2009 Tommy Montgomery <http://phpmidiparser.com/>
- * @since      1.0
+ * @copyright  © 2009 Tommy Montgomery
  * @todo       Finish documentation
  */
 final class EventType {
@@ -194,7 +192,6 @@ final class EventType {
 	 * @param int $event One of the \Tmont\Midi\EventType constants
 	 * @return string The friendly name of the event
 	 * @throws InvalidArgumentException
-	 * @since 1.0
 	 *
 	 */
 	public static function getEventName($event) {

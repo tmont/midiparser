@@ -1,12 +1,9 @@
 <?php
 
 /**
- * \Tmont\Midi\Reporting\Printer
- *
  * @package    Midi
  * @subpackage Reporting
- * @copyright  � 2009 Tommy Montgomery <http://phpmidiparser.com/>
- * @since      1.0
+ * @copyright  © 2009 Tommy Montgomery
  */
 
 namespace Tmont\Midi\Reporting;
@@ -20,53 +17,19 @@ use Tmont\Midi\Parsing\Parser;
 /**
  * Default printer for parse results
  *
- * This class handles the output created by a
- * {@link Formatter}.
+ * This class handles the output created by a <code>Formatter</code>.
  *
  * @package    Midi
  * @subpackage Reporting
- * @since      1.0
  */
 class Printer {
+	protected Formatter $formatter;
+	protected Parser $parser;
+	protected bool $isParsingTrack;
+	protected float $parseTime;
+	protected float $totalTime;
+	protected array $params;
 
-	/**
-	 * @var Formatter
-	 */
-	protected $formatter;
-
-	/**
-	 * @var Parser
-	 */
-	protected $parser;
-
-	/**
-	 * @var bool
-	 */
-	protected $isParsingTrack;
-
-	/**
-	 * @var float
-	 */
-	protected $parseTime;
-
-	/**
-	 * @var float
-	 */
-	protected $totalTime;
-
-	/**
-	 * @var array
-	 */
-	protected $params;
-
-	/**
-	 * Constructor
-	 *
-	 * @param Formatter $formatter
-	 * @param Parser $parser
-	 * @since 1.0
-	 *
-	 */
 	public function __construct(Formatter $formatter, Parser $parser) {
 		$this->formatter = $formatter;
 		$this->parser = $parser;
@@ -78,52 +41,40 @@ class Printer {
 
 	/**
 	 * Gets whether a track is currently being a parsed
-	 *
-	 * @return bool
-	 * @since 1.0
-	 *
 	 */
-	public function isParsingTrack() {
+	public function isParsingTrack(): bool {
 		return $this->isParsingTrack;
 	}
 
 	/**
 	 * Prints the formatted results of a complete parse
 	 *
-	 * @since 1.0
-	 * @uses  printNext()
-	 * @uses  doPostProcessing()
+	 * @uses  Printer::printNext()
+	 * @uses  Printer::doPostProcessing()
 	 */
-	public function printAll() {
-		while ($this->printNext()) {
-		}
+	public function printAll(): void {
+		while ($this->printNext()) {}
 
 		$this->doPostProcessing($this->params);
 	}
 
 	/**
 	 * Sets a custom parameter
-	 *
-	 * @param string $key
-	 * @param string $value
-	 * @since 1.0
-	 *
 	 */
-	public function setParameter($key, $value) {
+	public function setParameter(string $key, string $value): void {
 		$this->params[$key] = $value;
 	}
 
 	/**
-	 * Handles any post processing that the formatter requires
+	 * Handles any post-processing that the formatter requires
 	 *
 	 * @param array $params Parameters to set on the post processor
 	 * @uses  Formatter::getPostProcessor()
-	 * @uses  PostProcesor::setParamter()
-	 * @uses  PostProcesor::execute()
+	 * @uses  PostProcessor::setParameter()
+	 * @uses  PostProcessor::execute()
 	 *
-	 * @since 1.0
 	 */
-	public function doPostProcessing(array $params = array()) {
+	public function doPostProcessing(array $params = array()): void {
 		$processor = $this->formatter->getPostProcessor();
 
 		foreach ($params as $key => $value) {
@@ -138,16 +89,14 @@ class Printer {
 	 *
 	 * @return bool true if there is more to parse, false if EOF has been reached
 	 * @uses  Parser::parse()
-	 * @uses  printEvent()
-	 * @uses  printDelta()
-	 * @uses  printTrackHeader()
-	 * @uses  printFileHeader()
-	 * @uses  printEof()
-	 * @uses  printData()
-	 *
-	 * @since 1.0
+	 * @uses  Printer::printEvent()
+	 * @uses  Printer::printDelta()
+	 * @uses  Printer::printTrackHeader()
+	 * @uses  Printer::printFileHeader()
+	 * @uses  Printer::printEof()
+	 * @uses  Printer::printData()
 	 */
-	public function printNext() {
+	public function printNext(): bool {
 		$totalTime = microtime(true);
 		$parseTime = $totalTime;
 		$chunk = $this->parser->parse();
@@ -174,31 +123,20 @@ class Printer {
 		return $notEof;
 	}
 
-	/**
-	 * Prints the data
-	 *
-	 * @param string $data
-	 * @since 1.0
-	 *
-	 */
-	protected function printData($data) {
+	protected function printData(string $data): void {
 		echo $data;
 	}
 
 	/**
-	 * Prints an event
-	 *
-	 * @param Event $event
 	 * @uses  Formatter::beforeEvent()
 	 * @uses  Formatter::beforeChunk()
 	 * @uses  Formatter::formatEvent()
 	 * @uses  Formatter::afterChunk()
 	 * @uses  Formatter::afterEvent()
-	 * @uses  printData()
+	 * @uses  Printer::printData()
 	 *
-	 * @since 1.0
 	 */
-	protected function printEvent(Event $event) {
+	protected function printEvent(Event $event): void {
 		$this->printData($this->formatter->beforeEvent($event));
 		$this->printData($this->formatter->beforeChunk($event));
 		$this->printData($this->formatter->formatEvent($event));
@@ -207,19 +145,14 @@ class Printer {
 	}
 
 	/**
-	 * Prints a delta time
-	 *
-	 * @param Delta $delta
 	 * @uses  Formatter::beforeDelta()
 	 * @uses  Formatter::beforeChunk()
 	 * @uses  Formatter::formatDelta()
 	 * @uses  Formatter::afterChunk()
 	 * @uses  Formatter::afterDelta()
-	 * @uses  printData()
-	 *
-	 * @since 1.0
+	 * @uses  Printer::printData()
 	 */
-	protected function printDelta(Delta $delta) {
+	protected function printDelta(Delta $delta): void {
 		$this->printData($this->formatter->beforeDelta($delta));
 		$this->printData($this->formatter->beforeChunk($delta));
 		$this->printData($this->formatter->formatDelta($delta));
@@ -228,11 +161,7 @@ class Printer {
 	}
 
 	/**
-	 * Prints a track header
-	 *
-	 * @param TrackHeader $trackHeader
-	 * @since 1.0
-	 * @uses  isParsingTrack()
+	 * @uses  Printer::isParsingTrack()
 	 * @uses  Formatter::afterTrack()
 	 * @uses  Formatter::beforeTrack()
 	 * @uses  Formatter::beforeChunk()
@@ -240,10 +169,9 @@ class Printer {
 	 * @uses  Formatter::afterChunk()
 	 * @uses  Formatter::afterTrackHeader()
 	 * @uses  TrackHeader::getSize()
-	 * @uses  printData()
-	 *
+	 * @uses  Printer::printData()
 	 */
-	protected function printTrackHeader(TrackHeader $trackHeader) {
+	protected function printTrackHeader(TrackHeader $trackHeader): void {
 		if ($this->isParsingTrack()) {
 			$this->printData($this->formatter->afterTrack());
 		}
@@ -263,20 +191,15 @@ class Printer {
 	}
 
 	/**
-	 * Prints a file header
-	 *
-	 * @param FileHeader $fileHeader
 	 * @uses  Formatter::beforeFile()
 	 * @uses  Formatter::beforeFileHeader()
 	 * @uses  Formatter::beforeChunk()
 	 * @uses  Formatter::formatFileHeader()
 	 * @uses  Formatter::afterChunk()
 	 * @uses  Formatter::afterFileHeader()
-	 * @uses  printData()
-	 *
-	 * @since 1.0
+	 * @uses  Printer::printData()
 	 */
-	protected function printFileHeader(FileHeader $fileHeader) {
+	protected function printFileHeader(FileHeader $fileHeader): void {
 		$this->printData($this->formatter->beforeFile());
 		$this->printData($this->formatter->beforeFileHeader($fileHeader));
 		$this->printData($this->formatter->beforeChunk($fileHeader));
@@ -286,15 +209,12 @@ class Printer {
 	}
 
 	/**
-	 * Prints EOF
-	 *
-	 * @since 1.0
-	 * @uses  isParsingTrack()
+	 * @uses  Printer::isParsingTrack()
 	 * @uses  Formatter::afterTrack()
 	 * @uses  Formatter::afterFile()
-	 * @uses  printData()
+	 * @uses  Printer::printData()
 	 */
-	protected function printEof() {
+	protected function printEof(): void {
 		if ($this->isParsingTrack()) {
 			$this->printData($this->formatter->afterTrack());
 		}
@@ -302,7 +222,4 @@ class Printer {
 		$this->printData($this->formatter->afterFile($this->parseTime, $this->totalTime));
 		$this->isParsingTrack = false;
 	}
-
 }
-
-?>

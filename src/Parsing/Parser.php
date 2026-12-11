@@ -1,16 +1,14 @@
 <?php
 
 /**
- * \Tmont\Midi\Parsing\Parser
- *
  * @package    Midi
  * @subpackage Parsing
- * @copyright  � 2009 Tommy Montgomery <http://phpmidiparser.com/>
- * @since      1.0
+ * @copyright  © 2009 Tommy Montgomery
  */
 
 namespace Tmont\Midi\Parsing;
 
+use Tmont\Midi\Chunk;
 use Tmont\Midi\Util\Util;
 use SplFileObject;
 
@@ -19,44 +17,29 @@ use SplFileObject;
  *
  * @package    Midi
  * @subpackage Parsing
- * @since      1.0
  */
 abstract class Parser {
-
 	/**
 	 * The current state of the parser
 	 *
-	 * @var int
 	 * @see ParseState
 	 */
-	private $state;
+	private int $state;
 
 	/**
 	 * The file to parse
-	 *
-	 * @var SplFileObject
 	 */
-	protected $file;
+	protected ?SplFileObject $file;
 
-	/**
-	 * Constructor
-	 *
-	 * @since 1.0
-	 */
 	public function __construct() {
 		$this->file = null;
 		$this->state = ParseState::EOF;
 	}
 
 	/**
-	 * Creates a file object suitable for {@link load()}
-	 *
-	 * @param string $file
-	 * @return SplFileObject
-	 * @since 1.0
-	 *
+	 * Creates a file object suitable for <code>load()</code>
 	 */
-	public function createFileObject($file) {
+	public function createFileObject(string $file): SplFileObject {
 		return new SplFileObject($file, 'rb');
 	}
 
@@ -64,12 +47,10 @@ abstract class Parser {
 	 * Loads a file to be parsed
 	 *
 	 * @param string|SplFileObject $file A file path, or an SplFileObject opened in "rb" mode
-	 * @uses  createFileObject()
-	 * @uses  afterLoad()
-	 *
-	 * @since 1.0
+	 * @uses  Parser::createFileObject()
+	 * @uses  Parser::afterLoad()
 	 */
-	public function load($file) {
+	public function load(string|SplFileObject $file): void {
 		if (!($file instanceof SplFileObject)) {
 			$file = $this->createFileObject($file);
 		}
@@ -81,12 +62,9 @@ abstract class Parser {
 	/**
 	 * Sets the buffer stream to read from
 	 *
-	 * @param SplFileObject $file
-	 * @uses  afterSetFile()
-	 *
-	 * @since 1.0
+	 * @uses  Parser::afterSetFile()
 	 */
-	public function setFile(SplFileObject $file) {
+	public function setFile(SplFileObject $file): void {
 		$this->file = $file;
 		$this->afterSetFile();
 	}
@@ -94,38 +72,31 @@ abstract class Parser {
 	/**
 	 * Gets the current parse state
 	 *
-	 * The default is {@link ParseState::EOF}.
+	 * The default is <code>ParseState::EOF</code>.
 	 *
-	 * @return int One of the {@link ParseState} constants
-	 * @since 1.0
-	 *
+	 * @return int One of the <code>ParseState</code> constants
 	 */
-	public function getState() {
+	public function getState(): int {
 		return $this->state;
 	}
 
 	/**
 	 * Sets the current parse state
 	 *
-	 * @param int $state See {@link ParseState}
-	 * @since 1.0
-	 *
+	 * @param int $state See <code>ParseState</code>
 	 */
-	protected function setState($state): void {
+	protected function setState(int $state): void {
 		$this->state = $state;
 	}
 
 	/**
 	 * Reads $count bytes from the buffer stream
 	 *
-	 * @param int $count
-	 * @param bool $throwOnEof Whether to throw a {@link ParseException} if EOF is encountered
-	 * @return ?string Binary string
-	 * @throws {@link ParseException}
-	 * @since 1.0
-	 *
+	 * @param int $count The number of bytes to read
+	 * @param bool $throwOnEof Whether to throw a <code>ParseException</code> if EOF is encountered
+	 * @throws ParseException If EOF is encountered unexpectedly and $throwOnEof is true
 	 */
-	protected function read($count, $throwOnEof = false) {
+	protected function read(int $count, bool $throwOnEof = false): ?string {
 		$data = null;
 		while ($this->file->valid() && $count--) {
 			$data .= $this->file->fgetc();
@@ -142,13 +113,12 @@ abstract class Parser {
 	 * Reads a delta time from the buffer stream
 	 *
 	 * @return int The number of clock ticks in the delta time
-	 * @uses  read()
+	 * @throws ParseException
 	 * @uses  Util::unpack()
 	 * @uses  Util::getTicksFromDeltaByteSequence()
-	 *
-	 * @since 1.0
+	 * @uses  Parser::read()
 	 */
-	protected function getDelta() {
+	protected function getDelta(): int {
 		$byte = $this->read(1, true);
 		$value = Util::unpack($byte);
 		$delta = '';
@@ -166,30 +136,17 @@ abstract class Parser {
 	}
 
 	/**
-	 * Called after {@link load()}
-	 *
-	 * @since 1.0
+	 * Called after <code>load()</code>
 	 */
-	protected function afterLoad() {
-	}
+	protected function afterLoad() {}
 
 	/**
-	 * Called after {@link setFile()}
-	 *
-	 * @since 1.0
+	 * Called after <code>setFile()</code>
 	 */
-	protected function afterSetFile() {
-	}
+	protected function afterSetFile() {}
 
 	/**
 	 * Parses the buffer stream and returns the next chunk
-	 *
-	 * @return Chunk
-	 * @since 1.0
-	 *
 	 */
-	public abstract function parse();
-
+	public abstract function parse(): ?Chunk;
 }
-
-?>

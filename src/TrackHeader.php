@@ -1,11 +1,8 @@
 <?php
 
 /**
- * \Tmont\Midi\TrackHeader
- *
  * @package   Midi
- * @copyright � 2009 Tommy Montgomery <http://phpmidiparser.com>
- * @since     1.0
+ * @copyright © 2009 Tommy Montgomery
  */
 
 namespace Tmont\Midi;
@@ -16,70 +13,41 @@ use Tmont\Midi\Util\Util;
  * Represents a MIDI track header
  *
  * @package Midi
- * @since   1.0
  */
 class TrackHeader implements Chunk {
-
-	/**
-	 * @var int
-	 */
-	protected $size;
+	protected int $size;
 
 	/**
 	 * The length of a MIDI track header in bytes
-	 *
-	 * @var int
 	 */
 	const LENGTH = 8;
 
 	/**
-	 * Constructor
-	 *
 	 * @param int $size The size of the track in bytes
-	 * @since 1.0
-	 *
 	 */
-	public function __construct($size) {
+	public function __construct(int $size) {
 		$this->size = $size;
 	}
 
 	/**
 	 * Gets the size of the track in bytes
-	 *
-	 * @return int
-	 * @todo  Get rid of this and use getData() instead
-	 *
-	 * @since 1.0
 	 */
-	public function getSize() {
+	public function getSize(): int {
 		return $this->size;
 	}
 
-	/**
-	 * @return int
-	 * @since 1.0
-	 *
-	 */
-	public function getLength() {
+	public function getLength(): int {
 		return self::LENGTH;
 	}
 
-	/**
-	 * @return array
-	 * @since 1.0
-	 *
-	 */
-	public function getData() {
+	public function getData(): array {
 		return array($this->size);
 	}
 
 	/**
-	 * @return binary
 	 * @uses  Util::pack()
-	 *
-	 * @since 1.0
 	 */
-	public function toBinary() {
+	public function toBinary(): string {
 		return
 			Util::pack(0x4D, 0x54, 0x72, 0x6B) .
 			Util::pack($this->size >> 24) .
@@ -89,14 +57,9 @@ class TrackHeader implements Chunk {
 	}
 
 	/**
-	 * @return string
-	 * @since 1.0
-	 *
+	 * @internal
 	 */
-	public function __toString() {
+	public function __toString(): string {
 		return 'Track (' . $this->size . ' bytes)';
 	}
-
 }
-
-?>

@@ -1,12 +1,9 @@
 <?php
 
 /**
- * \Tmont\Midi\Reporting\DefaultPostProcessor
- *
  * @package    Midi
  * @subpackage Reporting
- * @copyright  © 2009 Tommy Montgomery <http://phpmidiparser.com/>
- * @since      1.0
+ * @copyright  © 2009 Tommy Montgomery
  */
 
 namespace Tmont\Midi\Reporting;
@@ -16,33 +13,9 @@ namespace Tmont\Midi\Reporting;
  *
  * @package    Midi
  * @subpackage Reporting
- * @since      1.0
  */
 class DefaultPostProcessor implements PostProcessor {
-
-	/**
-	 * Constructor
-	 *
-	 * @since 1.0
-	 */
-	public function __construct() {
-	}
-
-	/**
-	 * @param string $key
-	 * @param string $value
-	 * @since 1.0
-	 *
-	 */
-	public function setParameter($key, $value) {
-	}
-
-	/**
-	 * @since 1.0
-	 */
-	public function execute() {
-	}
-
+	public function __construct() {}
+	public function setParameter(string $key, string $value): void {}
+	public function execute(): void {}
 }
-
-?>

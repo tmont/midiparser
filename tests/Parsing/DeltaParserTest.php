@@ -20,6 +20,7 @@ class DeltaParserTest extends TestCase {
 	}
 
 	public function testParse() {
+		$delta = new Delta(0);
 		$this->obj = $this->createPartialMock(DeltaParser::class, array('getDelta', 'getDeltaChunk'));
 		$this->obj->expects($this->once())
 			->method('getDelta')
@@ -27,14 +28,14 @@ class DeltaParserTest extends TestCase {
 		$this->obj->expects($this->once())
 			->method('getDeltaChunk')
 			->with(10)
-			->willReturn('bar');
+			->willReturn($delta);
 
-		$this->assertEquals('bar', $this->obj->parse());
+		$this->assertSame($delta, $this->obj->parse());
 	}
 
 	public function testGetDeltaChunk() {
 		$this->obj = new DeltaParser();
 		$chunk = $this->obj->getDeltaChunk(10);
-		$this->assertInstanceOf(Delta::class, $chunk);
+		$this->assertEquals([ 10 ], $chunk->getData());
 	}
 }

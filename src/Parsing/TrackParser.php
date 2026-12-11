@@ -1,17 +1,16 @@
 <?php
 
 /**
- * \Tmont\Midi\Parsing\TrackParser
- *
  * @package    Midi
  * @subpackage Parsing
- * @copyright  � 2009 Tommy Montgomery <http://phpmidiparser.com/>
- * @since      1.0
+ * @copyright  © 2009 Tommy Montgomery
  */
 
 namespace Tmont\Midi\Parsing;
 
+use Tmont\Midi\Chunk;
 use Tmont\Midi\Event;
+use Tmont\Midi\MidiException;
 use Tmont\Midi\TrackHeader;
 use Tmont\Midi\Util\Util;
 use InvalidArgumentException;
@@ -19,46 +18,28 @@ use InvalidArgumentException;
 /**
  * Class for parsing MIDI tracks
  *
- * The parse state is initialized to {@link ParseState::TRACK_HEADER}.
+ * The parse state is initialized to <code>ParseState::TRACK_HEADER</code>.
  *
  * @package    Midi
  * @subpackage Parsing
- * @since      1.0
  */
 class TrackParser extends Parser {
-
-	/**
-	 * @var EventParser
-	 */
-	private $eventParser;
-
-	/**
-	 * @var DeltaParser
-	 */
-	private $deltaParser;
+	private EventParser $eventParser;
+	private DeltaParser $deltaParser;
 
 	/**
 	 * The expected length of the track in bytes
-	 *
-	 * @var int
 	 */
-	private $expectedTrackLength;
+	private int $expectedTrackLength;
 
 	/**
 	 * The number of bytes that have been parsed so far
-	 *
-	 * @var int
 	 */
-	private $parsedTrackLength;
+	private int $parsedTrackLength;
 
 	/**
-	 * Constructor
-	 *
-	 * @param ?EventParser $eventParser
-	 * @param ?DeltaParser $deltaParser
-	 * @since 1.0
-	 * @uses  setState()
-	 *
+	 * @uses  Parser::setState()
+	 * @uses  ParseState::TRACK_HEADER
 	 */
 	public function __construct(?EventParser $eventParser = null, ?DeltaParser $deltaParser = null) {
 		parent::__construct();
@@ -72,35 +53,24 @@ class TrackParser extends Parser {
 
 	/**
 	 * Gets the expected length of the track in bytes
-	 *
-	 * @return int
-	 * @since 1.0
-	 *
 	 */
-	public function getExpectedTrackLength() {
+	public function getExpectedTrackLength(): int {
 		return $this->expectedTrackLength;
 	}
 
 	/**
 	 * Gets the total number of bytes that have already been
 	 * parsed in the track
-	 *
-	 * @return int
-	 * @since 1.0
-	 *
 	 */
-	public function getParsedTrackLength() {
+	public function getParsedTrackLength(): int {
 		return $this->parsedTrackLength;
 	}
 
 	/**
 	 * Gets the raw binary track header
 	 *
-	 * @return string Binary string
-	 * @uses  read()
+	 * @uses  Parser::read()
 	 * @uses  TrackHeader::LENGTH
-	 *
-	 * @since 1.0
 	 */
 	protected function getRawTrackHeader(): string {
 		return $this->read(TrackHeader::LENGTH, true);
@@ -109,15 +79,10 @@ class TrackParser extends Parser {
 	/**
 	 * Parses the given track header
 	 *
-	 * @param string $header Binary string
-	 * @return TrackHeader
-	 * @throws {@link ParseException} if the header is invalid
-	 * @throws InvalidArgumentException
-	 * @throws ParseException
+	 * @throws ParseException if the header is invalid
+	 * @throws InvalidArgumentException If the provided header data is invalid
 	 * @uses  TrackHeader::LENGTH
 	 * @uses  Util::unpack()
-	 *
-	 * @since 1.0
 	 */
 	public function parseTrackHeader(string $header): TrackHeader {
 		if (strlen($header) !== TrackHeader::LENGTH) {
@@ -142,32 +107,31 @@ class TrackParser extends Parser {
 	}
 
 	/**
-	 * @since 1.0
 	 * @uses  EventParser::setFile()
 	 * @uses  DeltaParser::setFile()
 	 */
-	protected function afterSetFile() {
+	protected function afterSetFile(): void {
 		$this->eventParser->setFile($this->file);
 		$this->deltaParser->setFile($this->file);
 	}
 
 	/**
-	 * @return Chunk
-	 * @throws {@link ParseException}
-	 * @throws {@link StateException}
-	 * @since 1.0
-	 * @uses  parseTrackHeader()
-	 * @uses  getRawTrackHeader()
+	 * @throws ParseException If the end of the track occurs unexpectedly
+	 * @throws StateException If the internal parser is out of sync
+	 * @throws MidiException
+	 * @uses  TrackParser::parseTrackHeader()
+	 * @uses  TrackParser::getRawTrackHeader()
+	 * @uses  Parser::setState()
+	 * @uses  TrackParser::getParsedTrackLength()
+	 * @uses  TrackParser::getExpectedTrackLength()
 	 * @uses  TrackHeader::getSize()
 	 * @uses  DeltaParser::parse()
 	 * @uses  Chunk::getLength()
 	 * @uses  EventParser::parse()
-	 * @uses  checkTrackLength()
-	 *
+	 * @uses  TrackParser::checkTrackLength()
 	 */
-	public function parse() {
+	public function parse(): Chunk {
 		$state = $this->getState();
-		$chunk = null;
 		switch ($state) {
 			case ParseState::TRACK_HEADER:
 				$chunk = $this->parseTrackHeader($this->getRawTrackHeader());
@@ -205,12 +169,12 @@ class TrackParser extends Parser {
 	 * expected length
 	 *
 	 * @param int $length The number of bytes to add to the parsed track bytes
-	 * @throws {@link ParseException} if the track length exceeds its expected length
-	 * @since 1.0
+	 * @throws ParseException if the track length exceeds its expected length
+	 * @uses TrackParser::getExpectedTrackLength()
+	 * @uses TrackParser::getParsedTrackLength()
 	 * @todo  The parsed track length increment shouldn't happen here
-	 *
 	 */
-	protected function checkTrackLength($length) {
+	protected function checkTrackLength(int $length): void {
 		$this->parsedTrackLength += $length;
 		$expectedLength = $this->getExpectedTrackLength();
 		$parsedLength = $this->getParsedTrackLength();
@@ -218,7 +182,4 @@ class TrackParser extends Parser {
 			throw new ParseException('Track data exceeds expected length (' . $parsedLength . '/' . $expectedLength . ')');
 		}
 	}
-
 }
-
-?>

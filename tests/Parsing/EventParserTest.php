@@ -8,6 +8,8 @@ use PHPUnit\Framework\TestCase;
 use SplTempFileObject;
 use Tmont\Midi\Event\ChannelEvent;
 use Tmont\Midi\Event\EventFactory;
+use Tmont\Midi\Event\MetaEvent;
+use Tmont\Midi\Event\SystemExclusiveEvent;
 use Tmont\Midi\Parsing\ParseException;
 use Tmont\Midi\Parsing\ParseState;
 use Tmont\Midi\Parsing\EventParser;
@@ -25,8 +27,8 @@ class EventParserTest extends TestCase {
 
 	private function createEmptyChannelEvent(): ChannelEvent {
 		return new class(1, 2) extends ChannelEvent {
-			public function getType() { throw new Exception(); }
-			public function getParamDescription() { throw new Exception(); }
+			public function getType(): int { throw new Exception(); }
+			public function getParamDescription(): string { throw new Exception(); }
 		};
 	}
 
@@ -119,19 +121,24 @@ class EventParserTest extends TestCase {
 		$this->obj->expects($this->once())
 			->method('read')
 			->with(1, true)
-			->willReturn(0x7F);
+			->willReturn(chr(0x7F));
 
 		$this->expectException(ParseException::class);
 		$this->obj->parse();
 	}
 
 	public function testParseMetaEvent() {
+		$event = new class extends MetaEvent {
+			public function getSubtype(): int { return -1; }
+			public function getParamDescription(): string { return ''; }
+		};
+
 		$eventFactory = $this->createPartialMock(EventFactory::class, array('createMetaEvent'));
 		$eventFactory
 			->expects($this->once())
 			->method('createMetaEvent')
 			->with(0x20, pack('C3', 0x21, 0x22, 0x23))
-			->willReturn('yay for meta!');
+			->willReturn($event);
 
 		$invocationCount = 0;
 
@@ -166,16 +173,18 @@ class EventParserTest extends TestCase {
 			->method('getDelta')
 			->willReturn(3);
 
-		$this->assertEquals('yay for meta!', $this->obj->parse());
+		$this->assertSame($event, $this->obj->parse());
 	}
 
 	public function testParseSystemExclusiveEvent() {
+		$event = new SystemExclusiveEvent([]);
+
 		$eventFactory = $this->createPartialMock(EventFactory::class, array('createSystemExclusiveEvent'));
 		$eventFactory
 			->expects($this->once())
 			->method('createSystemExclusiveEvent')
 			->with(array('f', 'o', 'o'))
-			->willReturn('yay for sysex!');
+			->willReturn($event);
 
 		$invocationCount = 0;
 
@@ -206,7 +215,7 @@ class EventParserTest extends TestCase {
 			->method('getDelta')
 			->willReturn(3);
 
-		$this->assertEquals('yay for sysex!', $this->obj->parse());
+		$this->assertSame($event, $this->obj->parse());
 	}
 
 	public function testParseUnknownEvent() {

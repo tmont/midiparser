@@ -9,7 +9,7 @@ use Tmont\Midi\Util\Key;
 class KeyTest extends TestCase {
 	public function testGetKeySignatureThrowsInvalidArgumentException() {
 		$this->expectException(InvalidArgumentException::class);
-		Key::getKeySignature('f00', 'bar');
+		Key::getKeySignature(999, 999);
 	}
 
 	public function testGetInstrumentName() {

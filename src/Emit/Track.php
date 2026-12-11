@@ -5,8 +5,7 @@
  *
  * @package    Midi
  * @subpackage Emit
- * @copyright  � 2009 Tommy Montgomery <http://phpmidiparser.com/>
- * @since      1.0
+ * @copyright  © 2009 Tommy Montgomery
  */
 
 namespace Tmont\Midi\Emit;
@@ -20,20 +19,10 @@ use Tmont\Midi\Event;
  *
  * @package    Midi
  * @subpackage Emit
- * @since      1.0
  */
 class Track {
+	private array $chunks;
 
-	/**
-	 * @var array
-	 */
-	private $chunks;
-
-	/**
-	 * Constructor
-	 *
-	 * @since 1.0
-	 */
 	public function __construct() {
 		$this->chunks = array();
 	}
@@ -41,14 +30,10 @@ class Track {
 	/**
 	 * Appends an event to the track data
 	 *
-	 * @param Event $event
 	 * @param ?Delta $delta The delta to wait before firing the event; if not given
 	 *                      a delta of zero is assumed
-	 * @return Track A reference to $this
-	 * @since 1.0
-	 *
 	 */
-	public function appendEvent(Event $event, ?Delta $delta = null) {
+	public function appendEvent(Event $event, ?Delta $delta = null): static {
 		if ($delta === null) {
 			$delta = new Delta(0);
 		}
@@ -58,17 +43,15 @@ class Track {
 	}
 
 	/**
-	 * Gets the track data
+	 * Gets the track data as a binary string
 	 *
-	 * @return binary
 	 * @uses  Chunk::getLength()
 	 * @uses  Chunk::toBinary()
-	 * @uses  createTrackHeader()
+	 * @uses  Track::createTrackHeader()
 	 * @uses  TrackHeader::toBinary()
 	 *
-	 * @since 1.0
 	 */
-	public function getData() {
+	public function getData(): string {
 		$data = '';
 		$size = 0;
 		foreach ($this->chunks as $chunk) {
@@ -83,14 +66,8 @@ class Track {
 	 * Creates a track header chunk
 	 *
 	 * @param int $size The length of the track in bytes
-	 * @return TrackHeader
-	 * @since 1.0
-	 *
 	 */
-	public function createTrackHeader($size) {
+	public function createTrackHeader(int $size): TrackHeader {
 		return new TrackHeader($size);
 	}
-
 }
-
-?>

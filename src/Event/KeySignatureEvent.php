@@ -1,12 +1,9 @@
 <?php
 
 /**
- * \Tmont\Midi\Event\KeySignatureEvent
- *
  * @package    Midi
  * @subpackage Event
- * @copyright  � 2009 Tommy Montgomery <http://phpmidiparser.com/>
- * @since      1.0
+ * @copyright  © 2009 Tommy Montgomery
  */
 
 namespace Tmont\Midi\Event;
@@ -22,41 +19,28 @@ use Tmont\Midi\Util\Key;
  *
  * @package    Midi
  * @subpackage Event
- * @since      1.0
  */
 class KeySignatureEvent extends MetaEvent {
 
 	/**
 	 * @param int $accidentals 256 - # of flats, 0 + # of sharps
 	 * @param int $mode 0 for major, 1 for minor
-	 * @since 1.0
-	 *
 	 */
-	public function __construct($accidentals, $mode) {
+	public function __construct(int $accidentals, int $mode) {
 		parent::__construct(array($accidentals, $mode));
 	}
 
 	/**
-	 * @return string
 	 * @uses  Key::getKeySignature()
-	 *
-	 * @since 1.0
 	 */
-	public function getParamDescription() {
-		$key = Key::getKeySignature($this->data[0], $this->data[1]);
-		return $key;
+	public function getParamDescription(): string {
+		return Key::getKeySignature($this->data[0], $this->data[1]);
 	}
 
 	/**
-	 * @return int
 	 * @uses  MetaEventType::KEY_SIGNATURE
-	 *
-	 * @since 1.0
 	 */
-	public function getSubtype() {
+	public function getSubtype(): int {
 		return MetaEventType::KEY_SIGNATURE;
 	}
-
 }
-
-?>

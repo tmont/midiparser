@@ -1,12 +1,9 @@
 <?php
 
 /**
- * Tmont\Midi\Emit\File
- *
  * @package    Midi
  * @subpackage Emit
- * @copyright  � 2009 Tommy Montgomery <http://phpmidiparser.com/>
- * @since      1.0
+ * @copyright  © 2009 Tommy Montgomery
  */
 
 namespace Tmont\Midi\Emit;
@@ -21,33 +18,17 @@ use SplFileObject;
  *
  * @package    Midi
  * @subpackage Emit
- * @since      1.0
  */
 class File {
 
 	/**
 	 * Collection of tracks
-	 *
-	 * @var array
 	 */
-	private $tracks;
+	private array $tracks;
+	private int $timeDivision;
+	private ?int $format;
 
-	/**
-	 * @var int
-	 */
-	private $timeDivision;
-
-	/**
-	 * @var int
-	 */
-	private $format;
-
-	/**
-	 * Constructor
-	 *
-	 * @since 1.0
-	 */
-	public function __construct($timeDivision, $format = null) {
+	public function __construct(int $timeDivision, ?int $format = null) {
 		$this->tracks = array();
 		$this->timeDivision = $timeDivision;
 		$this->format = $format;
@@ -56,15 +37,12 @@ class File {
 	/**
 	 * Gets the binary data for the MIDI file
 	 *
-	 * @return string A binary string
-	 * @throws {@link MidiException}
+	 * @throws MidiException
 	 * @uses  FileHeader::toBinary()
 	 * @uses  Track::getData()
-	 *
-	 * @since 1.0
-	 * @uses  createFileHeader()
+	 * @uses  File::createFileHeader()
 	 */
-	public function getData() {
+	public function getData(): string {
 		$numTracks = count($this->tracks);
 		if ($numTracks === 0) {
 			throw new MidiException('No tracks have been added');
@@ -95,12 +73,11 @@ class File {
 	 *
 	 * @param SplFileObject|string $file A file path, or a file object opened in "wb" mode
 	 * @return int The amount of data that was written
-	 * @uses  getData()
-	 *
-	 * @since 1.0
-	 * @uses  createFileObject()
+	 * @throws MidiException
+	 * @uses  File::createFileObject()
+	 * @uses  File::getData()
 	 */
-	public function save($file) {
+	public function save(string | SplFileObject $file): int {
 		if (!($file instanceof SplFileObject)) {
 			$file = $this->createFileObject($file);
 		}
@@ -111,14 +88,11 @@ class File {
 	}
 
 	/**
-	 * Creates a file object in "wb" mode suitable for {@link save()}
+	 * Creates a file object in "wb" mode suitable for <code>save()</code>
 	 *
 	 * @param string $file A file path
-	 * @return SplFileObject
-	 * @since 1.0
-	 *
 	 */
-	public function createFileObject($file) {
+	public function createFileObject($file): SplFileObject {
 		return new SplFileObject($file, 'wb');
 	}
 
@@ -128,38 +102,24 @@ class File {
 	 * @param int $format The MIDI file format
 	 * @param int $numTracks The number of tracks in the file
 	 * @param int $timeDivision The number of MIDI clock ticks per quarter note
-	 * @return FileHeader
-	 * @since 1.0
 	 *
 	 */
-	public function createFileHeader($format, $numTracks, $timeDivision) {
+	public function createFileHeader(int $format, int $numTracks, int $timeDivision): FileHeader {
 		return new FileHeader($format, $numTracks, $timeDivision);
 	}
 
 	/**
 	 * Gets a timer for the file's time division
-	 *
-	 * @return Timer
-	 * @since 1.0
-	 *
 	 */
-	public function getTimer() {
+	public function getTimer(): Timer {
 		return new Timer($this->timeDivision);
 	}
 
 	/**
-	 * Adds a track to the file
-	 *
-	 * @param Track $track
-	 * @return File A reference to $this
-	 * @since 1.0
-	 *
+	 * Appends a track to the file
 	 */
-	public function addTrack(Track $track) {
+	public function addTrack(Track $track): static {
 		$this->tracks[] = $track;
 		return $this;
 	}
-
 }
-
-?>

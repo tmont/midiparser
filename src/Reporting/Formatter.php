@@ -1,12 +1,11 @@
 <?php
 
+/** @noinspection PhpUnusedParameterInspection */
+
 /**
- * \Tmont\Midi\Reporting\Formatter
- *
  * @package    Midi
  * @subpackage Reporting
- * @copyright  � 2009 Tommy Montgomery <http://phpmidiparser.com/>
- * @since      1.0
+ * @copyright  © 2009 Tommy Montgomery
  */
 
 namespace Tmont\Midi\Reporting;
@@ -20,196 +19,131 @@ use Tmont\Midi\Event;
 /**
  * Default (empty) class for formatting parse results
  *
- * Use in conjunction with {@link Printer}.
+ * Use in conjunction with a <code>Printer</code> object.
  *
  * @package    Midi
  * @subpackage Reporting
- * @since      1.0
  */
 class Formatter {
-
-	/**
-	 * Constructor
-	 *
-	 * @since 1.0
-	 */
-	public function __construct() {
-	}
+	public function __construct() {}
 
 	/**
 	 * Before a file is parsed
-	 *
-	 * @return string
-	 * @since 1.0
-	 *
 	 */
-	public function beforeFile() {
+	public function beforeFile(): string {
+		return '';
 	}
 
 	/**
 	 * Before a chunk is parsed
-	 *
-	 * @param Chunk $chunk
-	 * @return string
-	 * @since 1.0
-	 *
 	 */
-	public function beforeChunk(Chunk $chunk) {
+	public function beforeChunk(Chunk $chunk): string {
+		return '';
 	}
 
 	/**
 	 * After a chunk is parsed
-	 *
-	 * @param Chunk $chunk
-	 * @return string
-	 * @since 1.0
-	 *
 	 */
-	public function afterChunk(Chunk $chunk) {
+	public function afterChunk(Chunk $chunk): string {
+		return '';
 	}
 
 	/**
 	 * Before a file header is parsed
-	 *
-	 * @return string
-	 * @since 1.0
-	 *
 	 */
-	public function beforeFileHeader(FileHeader $fileHeader) {
+	public function beforeFileHeader(FileHeader $fileHeader): string {
+		return '';
 	}
 
 	/**
 	 * Formats a file header
-	 *
-	 * @param FileHeader $fileHeader
-	 * @return string
-	 * @since 1.0
-	 *
 	 */
-	public function formatFileHeader(FileHeader $fileHeader) {
+	public function formatFileHeader(FileHeader $fileHeader): string {
+		return '';
 	}
 
 	/**
 	 * After a file header is parsed
-	 *
-	 * @return string
-	 * @since 1.0
-	 *
 	 */
-	public function afterFileHeader(FileHeader $fileHeader) {
+	public function afterFileHeader(FileHeader $fileHeader): string {
+		return '';
 	}
 
 	/**
 	 * Before a track is parsed
-	 *
-	 * @return string
-	 * @since 1.0
-	 *
 	 */
-	public function beforeTrack() {
+	public function beforeTrack(): string {
+		return '';
 	}
 
 	/**
 	 * Before a track header is parsed
-	 *
-	 * @return string
-	 * @since 1.0
-	 *
 	 */
-	public function beforeTrackHeader(TrackHeader $trackHeader) {
+	public function beforeTrackHeader(TrackHeader $trackHeader): string {
+		return '';
 	}
 
 	/**
 	 * Formats a track header
-	 *
-	 * @param TrackHeader $trackHeader
-	 * @return string
-	 * @since 1.0
-	 *
 	 */
-	public function formatTrackHeader(TrackHeader $trackHeader) {
+	public function formatTrackHeader(TrackHeader $trackHeader): string {
+		return '';
 	}
 
 	/**
 	 * After a track header is parsed
-	 *
-	 * @return string
-	 * @since 1.0
-	 *
 	 */
-	public function afterTrackHeader(TrackHeader $trackHeader) {
+	public function afterTrackHeader(TrackHeader $trackHeader): string {
+		return '';
 	}
 
 	/**
 	 * Before a delta time is parsed
-	 *
-	 * @return string
-	 * @since 1.0
-	 *
 	 */
-	public function beforeDelta(Delta $delta) {
+	public function beforeDelta(Delta $delta): string {
+		return '';
 	}
 
 	/**
-	 * Formts a delta time
-	 *
-	 * @param Delta $delta
-	 * @return string
-	 * @since 1.0
-	 *
+	 * Formats a delta time
 	 */
-	public function formatDelta(Delta $delta) {
+	public function formatDelta(Delta $delta): string {
+		return '';
 	}
 
 	/**
 	 * After a delta time is parsed
-	 *
-	 * @return string
-	 * @since 1.0
-	 *
 	 */
-	public function afterDelta(Delta $delta) {
+	public function afterDelta(Delta $delta): string {
+		return '';
 	}
 
 	/**
 	 * Before an event is parsed
-	 *
-	 * @return string
-	 * @since 1.0
-	 *
 	 */
-	public function beforeEvent(Event $event) {
+	public function beforeEvent(Event $event): string {
+		return '';
 	}
 
 	/**
 	 * Formats an event
-	 *
-	 * @param Event $event
-	 * @return string
-	 * @since 1.0
-	 *
 	 */
-	public function formatEvent(Event $event) {
+	public function formatEvent(Event $event): string {
+		return '';
 	}
 
 	/**
 	 * After an event is parsed
-	 *
-	 * @return string
-	 * @since 1.0
-	 *
 	 */
-	public function afterEvent(Event $event) {
+	public function afterEvent(Event $event): string {
+		return '';
 	}
 
 	/**
 	 * After a track is parsed
-	 *
-	 * @return string
-	 * @since 1.0
-	 *
 	 */
-	public function afterTrack() {
+	public function afterTrack(): string {
+		return '';
 	}
 
 	/**
@@ -217,24 +151,15 @@ class Formatter {
 	 *
 	 * @param float $parseTime The elapsed time for parsing in seconds
 	 * @param float $totalTime The total time (parsing + formatting + printing) in seconds
-	 * @return string
-	 * @since 1.0
-	 *
 	 */
-	public function afterFile($parseTime, $totalTime) {
+	public function afterFile(float $parseTime, float $totalTime): string {
+		return '';
 	}
 
 	/**
 	 * Gets the post-print processor for this formatter
-	 *
-	 * @return PostProcessor
-	 * @since 1.0
-	 *
 	 */
-	public function getPostProcessor() {
+	public function getPostProcessor(): PostProcessor {
 		return new DefaultPostProcessor();
 	}
-
 }
-
-?>

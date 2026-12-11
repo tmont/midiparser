@@ -3,8 +3,7 @@
 /**
  * @package    Midi
  * @subpackage Event
- * @copyright  © 2009 Tommy Montgomery <http://phpmidiparser.com/>
- * @since      1.1
+ * @copyright  © 2009 Tommy Montgomery
  */
 
 namespace Tmont\Midi\Event;
@@ -17,23 +16,15 @@ use Tmont\Midi\Util\Util;
  *
  * @package    Midi
  * @subpackage Event
- * @since      1.1
  */
 class EventFactory {
 
 	/**
-	 * Creates a channel event
-	 *
-	 * @param int $eventType See {@link EventType}
+	 * @param int $eventType See <code>EventType</code>
 	 * @param int $channel 4-bit unsigned integer
-	 * @param int $param1
-	 * @param int|null $param2
-	 * @return ChannelEvent
-	 * @throws {@link MidiException}
-	 * @since 1.1
-	 *
+	 * @throws MidiException If the event type is unrecognized
 	 */
-	public function createChannelEvent($eventType, $channel, $param1, $param2 = null) {
+	public function createChannelEvent(int $eventType, int $channel, int $param1, ?int $param2 = null): ChannelEvent {
 		switch ($eventType) {
 			case EventType::NOTE_OFF:
 				return new NoteOffEvent($channel, $param1, $param2);
@@ -55,17 +46,14 @@ class EventFactory {
 	}
 
 	/**
-	 * Creates a meta event, or returns an {@link UnknownMetaEvent} if the specified
+	 * Creates a meta event, or returns an <code>UnknownMetaEvent</code> if the specified
 	 * event type is not supported
 	 *
-	 * @param int $eventType See {@link MetaEventType}
-	 * @param binary $data Binary data associated with the event
-	 * @return MetaEvent
+	 * @param int $eventType See <code>MetaEventType</code>
+	 * @param ?string $data Binary data associated with the event
 	 * @uses  Util::unpack()
-	 *
-	 * @since 1.1
 	 */
-	public function createMetaEvent($eventType, $data) {
+	public function createMetaEvent(int $eventType, ?string $data): MetaEvent {
 		switch ($eventType) {
 			case MetaEventType::SEQUENCE_NUMBER:
 				$data = Util::unpack($data);
@@ -112,18 +100,7 @@ class EventFactory {
 		}
 	}
 
-	/**
-	 * System exclusive event factory
-	 *
-	 * @param array $data
-	 * @return SystemExclusiveEvent
-	 * @since 1.1
-	 *
-	 */
-	public function createSystemExclusiveEvent(array $data) {
+	public function createSystemExclusiveEvent(array $data): SystemExclusiveEvent {
 		return new SystemExclusiveEvent($data);
 	}
-
 }
-
-?>

@@ -9,6 +9,9 @@ use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use SplFileObject;
 use SplTempFileObject;
+use Tmont\Midi\Chunk;
+use Tmont\Midi\Delta;
+use Tmont\Midi\Event\SetTempoEvent;
 use Tmont\Midi\Parsing\ParseException;
 use Tmont\Midi\Parsing\ParseState;
 use Tmont\Midi\Parsing\Parser;
@@ -22,7 +25,7 @@ class ParserTest extends TestCase {
 
 	private function createEmptyParser(): Parser {
 		return new class extends Parser {
-			public function parse() {}
+			public function parse(): ?Chunk { return null; }
 		};
 	}
 
@@ -140,7 +143,9 @@ class ParserTest extends TestCase {
 }
 
 class FakeParser extends Parser {
-	public function parse() {}
+	public function parse(): ?Chunk {
+		return null;
+	}
 
 	public function testGetDelta(): int {
 		return $this->getDelta();

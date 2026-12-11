@@ -1,12 +1,9 @@
 <?php
 
 /**
- * \Tmont\Midi\Reporting\HtmlPostProcessor
- *
  * @package    Midi
  * @subpackage Reporting
- * @copyright  © 2009 Tommy Montgomery <http://phpmidiparser.com/>
- * @since      1.0
+ * @copyright  © 2009 Tommy Montgomery
  */
 
 namespace Tmont\Midi\Reporting;
@@ -14,24 +11,14 @@ namespace Tmont\Midi\Reporting;
 use SplFileObject;
 
 /**
- * Handles post processing for HTML formatters
+ * Handles post-processing for HTML formatters
  *
  * @package    Midi
  * @subpackage Reporting
- * @since      1.0
  */
 class HtmlPostProcessor implements PostProcessor {
+	private array $params;
 
-	/**
-	 * @var array
-	 */
-	private $params;
-
-	/**
-	 * Constructor
-	 *
-	 * @since 1.0
-	 */
 	public function __construct() {
 		$this->params = array(
 			'target' => null,
@@ -41,12 +28,9 @@ class HtmlPostProcessor implements PostProcessor {
 	}
 
 	/**
-	 * @param string $key
-	 * @param string $value
-	 * @since 1.0
-	 *
+	 * @param string $key Valid values are "target", "items", "max_file_size", or "multi_file"
 	 */
-	public function setParameter($key, $value): void {
+	public function setParameter(string $key, string $value): void {
 		if (array_key_exists($key, $this->params)) {
 			$this->params[$key] = $value;
 		}
@@ -56,20 +40,16 @@ class HtmlPostProcessor implements PostProcessor {
 	 * Opens and returns a file object suitable for writing
 	 *
 	 * @param string $file Path to the file to open
-	 * @return SplFileObject
-	 * @since 1.0
-	 *
 	 */
-	public function createFileObject($file) {
+	public function createFileObject(string $file): SplFileObject {
 		return new SplFileObject($file, 'w');
 	}
 
 	/**
-	 * @since 1.0
-	 * @uses  createFileObject()
-	 * @uses  copyFile()
+	 * @uses  HtmlPostProcessor::createFileObject()
+	 * @uses  HtmlPostProcessor::copyFile()
 	 */
-	public function execute() {
+	public function execute(): void {
 		$target = $this->params['target'] ?? '';
 		$numItems = $this->params['items'] ?? '';
 		$isMultiFile = (bool)($this->params['multi_file'] ?? false);
@@ -96,21 +76,13 @@ class HtmlPostProcessor implements PostProcessor {
 	}
 
 	//@codeCoverageIgnoreStart
-
 	/**
 	 * Copies a file
 	 *
-	 * @param string $source
-	 * @param string $target
-	 * @since 1.0
-	 *
 	 * @ignore
 	 */
-	protected function copyFile($source, $target) {
+	protected function copyFile(string $source, string $target) {
 		copy($source, $target);
 	}
 	//@codeCoverageIgnoreEnd
-
 }
-
-?>

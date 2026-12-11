@@ -1,12 +1,9 @@
 <?php
 
 /**
- * \Tmont\Midi\Util\Util
- *
  * @package    Midi
  * @subpackage Util
- * @copyright  � 2009 Tommy Montgomery <http://phpmidiparser.com/>
- * @since      1.0
+ * @copyright  © 2009 Tommy Montgomery
  */
 
 namespace Tmont\Midi\Util;
@@ -18,53 +15,36 @@ use ReflectionFunction;
  *
  * @package    Midi
  * @subpackage Util
- * @since      1.0
  */
 class Util {
-
-	private static $packer = null;
+	private static ?ReflectionFunction $packer = null;
 
 	//@codeCoverageIgnoreStart
-
-	/**
-	 * Constructor
-	 *
-	 * @since 1.0
-	 * @ignore
-	 */
-	private function __construct() {
-	}
+	/** @ignore */
+	private function __construct() {}
 	//@codeCoverageIgnoreEnd
 
 	/**
 	 * Unpacks a binary string into an array
 	 *
-	 * @param string $byteSequence
-	 * @param string $limit An integer or "*"
-	 * @return array A zero-indexed array
-	 * @since 1.0
-	 *
+	 * @param string|int $limit An integer or "*"
+	 * @return int[] A zero-indexed array
 	 */
-	public static function unpack($byteSequence, $limit = '*') {
+	public static function unpack(string $byteSequence, string|int $limit = '*'): array {
 		return array_values(unpack('C' . $limit, $byteSequence));
 	}
 
 	/**
 	 * Packs 8-bit integers into a binary string, ignoring null values
 	 *
-	 * @param int $ascii,... 8-bit unsigned integer
-	 * @return string
-	 * @since 1.0
-	 *
+	 * @param ?int[] $ascii 8-bit unsigned integer, nulls will be filtered out
 	 */
-	public static function pack($ascii) {
+	public static function pack(?int ...$ascii): string {
 		if (self::$packer === null) {
 			self::$packer = new ReflectionFunction('pack');
 		}
 
-		$args = array_filter(func_get_args(), function ($value) {
-			return $value !== null;
-		});
+		$args = array_filter($ascii, fn($value) => $value !== null);
 		array_unshift($args, 'C*');
 		return self::$packer->invokeArgs($args);
 	}
@@ -75,12 +55,10 @@ class Util {
 	 *
 	 * @param string $byteSequence Delta byte sequence in binary
 	 * @return int The number of ticks
-	 * @todo  Support unsigned integers (maybe?)
 	 *
-	 * @since 1.0
-	 * @uses  unpack()
+	 * @uses  Util::unpack()
 	 */
-	public static function getTicksFromDeltaByteSequence($byteSequence) {
+	public static function getTicksFromDeltaByteSequence(string $byteSequence): int {
 		$bytes = array_reverse(self::unpack($byteSequence));
 		$ticks = 0;
 		$shift = 0;
@@ -96,12 +74,10 @@ class Util {
 	 * Gets the byte sequence for the given delta value
 	 *
 	 * @param int $ticks The delta value
-	 * @return string A binary string
-	 * @since 1.0
-	 * @uses  pack()
+	 * @uses  Util::pack()
 	 *
 	 */
-	public static function getDeltaByteSequence($ticks) {
+	public static function getDeltaByteSequence(int $ticks): string {
 		$byteSequence[] = self::pack($ticks & 0x7F);
 		$ticks >>= 7;
 
@@ -117,29 +93,13 @@ class Util {
 	 * Converts a binary (e.g. packed) byte sequence into a hexadecimal string
 	 *
 	 * @param string $byteSequence
-	 * @return array Each element is a hex string
-	 * @uses  unpack()
-	 *
-	 * @since 1.0
-	 * @uses  binaryToHexCallback()
+	 * @return string[] Array of zero-padded hex strings
+	 * @uses  Util::unpack()
 	 */
-	public static function binaryToHex($byteSequence) {
-		return array_map('Tmont\Midi\Util\Util::binaryToHexCallback', self::unpack($byteSequence));
+	public static function binaryToHex(string $byteSequence): array {
+		return array_map(
+			fn ($value) => str_pad(strtoupper(dechex($value)), 2, '0', STR_PAD_LEFT),
+			self::unpack($byteSequence),
+		);
 	}
-
-	/**
-	 * array_map() callback from {@link binaryToHex()}
-	 *
-	 * @param mixed $value
-	 * @return string
-	 * @since 1.0
-	 * @see   binaryToHex()
-	 *
-	 */
-	private static function binaryToHexCallback($value) {
-		return str_pad(strtoupper(dechex($value)), 2, '0', STR_PAD_LEFT);
-	}
-
 }
-
-?>

@@ -1,43 +1,28 @@
 <?php
 
 /**
- * \Tmont\Midi\Reporting\PostProcessor
- *
  * @package    Midi
  * @subpackage Reporting
- * @copyright  © 2009 Tommy Montgomery <http://phpmidiparser.com/>
- * @since      1.0
+ * @copyright  © 2009 Tommy Montgomery
  */
 
 namespace Tmont\Midi\Reporting;
 
 /**
- * Handles post processing for printers after parsing, formatting
+ * Handles post-processing for printers after parsing, formatting
  * and printing is complete
  *
  * @package    Midi
  * @subpackage Reporting
- * @since      1.0
  */
 interface PostProcessor {
-
 	/**
 	 * Sets a custom parameter for the post processor
-	 *
-	 * @param string $key
-	 * @param string $value
-	 * @since 1.0
-	 *
 	 */
-	public function setParameter($key, $value);
+	public function setParameter(string $key, string $value): void;
 
 	/**
-	 * Performs the post processing instructions
-	 *
-	 * @since 1.0
+	 * Performs the post -rocessing instructions
 	 */
-	public function execute();
-
+	public function execute(): void;
 }
-
-?>

@@ -1,12 +1,9 @@
 <?php
 
 /**
- * Tmont\Midi\Event\EndOfTrackEvent
- *
  * @package    Midi
  * @subpackage Event
- * @copyright  � 2009 Tommy Montgomery <http://phpmidiparser.com/>
- * @since      1.0
+ * @copyright  © 2009 Tommy Montgomery
  */
 
 namespace Tmont\Midi\Event;
@@ -19,29 +16,16 @@ namespace Tmont\Midi\Event;
  *
  * @package    Midi
  * @subpackage Event
- * @since      1.0
  */
 class EndOfTrackEvent extends MetaEvent {
-
-	/**
-	 * @return string
-	 * @since 1.0
-	 *
-	 */
-	public function getParamDescription() {
+	public function getParamDescription(): string {
 		return '';
 	}
 
 	/**
-	 * @return int
 	 * @uses  MetaEventType::END_OF_TRACK
-	 *
-	 * @since 1.0
 	 */
-	public function getSubtype() {
+	public function getSubtype(): int {
 		return MetaEventType::END_OF_TRACK;
 	}
-
 }
-
-?>

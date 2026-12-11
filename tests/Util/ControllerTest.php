@@ -2,16 +2,10 @@
 
 namespace Tmont\Midi\Tests\Util;
 
-use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 use Tmont\Midi\Util\Controller;
 
 class ControllerTest extends TestCase {
-	public function testGetControllerNameThrowsInvalidArgumentException() {
-		$this->expectException(InvalidArgumentException::class);
-		Controller::getControllerName('f00');
-	}
-
 	public function testGetInstrumentName() {
 		$controllerMap = array(
 			Controller::BANK_SELECT => 'Bank Select',

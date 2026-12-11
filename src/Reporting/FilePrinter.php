@@ -1,12 +1,9 @@
 <?php
 
 /**
- * \Tmont\Midi\Reporting\FilePrinter
- *
  * @package    Midi
  * @subpackage Reporting
- * @copyright  � 2009 Tommy Montgomery <http://phpmidiparser.com/>
- * @since      1.0
+ * @copyright  © 2009 Tommy Montgomery
  */
 
 namespace Tmont\Midi\Reporting;
@@ -20,28 +17,15 @@ use SplFileObject;
  *
  * @package    Midi
  * @subpackage Reporting
- * @since      1.0
  */
 class FilePrinter extends Printer {
+	protected ?SplFileObject $file;
+	protected int $bytesWritten;
 
 	/**
-	 * @var SplFileObject
+	 * @uses  FilePrinter::createFileObject()
 	 */
-	protected $file;
-
-	/**
-	 * @var int
-	 */
-	protected $bytesWritten;
-
-	/**
-	 * @param Formatter $formatter
-	 * @param Parser $parser
-	 * @param string $file
-	 * @since 1.0
-	 *
-	 */
-	public function __construct(Formatter $formatter, Parser $parser, $file = null) {
+	public function __construct(Formatter $formatter, Parser $parser, ?string $file = null) {
 		parent::__construct($formatter, $parser);
 		$this->file = ($file !== null) ? $this->createFileObject($file, true) : null;
 		$this->bytesWritten = 0;
@@ -52,11 +36,8 @@ class FilePrinter extends Printer {
 	 *
 	 * @param string $file Path to the file to open
 	 * @param bool $binary Whether to open the file in binary mode
-	 * @return SplFileObject
-	 * @since 1.0
-	 *
 	 */
-	public function createFileObject($file, $binary = false) {
+	public function createFileObject(string $file, bool $binary = false): SplFileObject {
 		$mode = 'w' . ($binary ? 'b' : '');
 		return new SplFileObject($file, $mode);
 	}
@@ -64,12 +45,9 @@ class FilePrinter extends Printer {
 	/**
 	 * Sets the output file
 	 *
-	 * @param string|SplFileObject $file
-	 * @uses  createFileObject()
-	 *
-	 * @since 1.1
+	 * @uses  FilePrinter::createFileObject()
 	 */
-	public function setFile($file) {
+	public function setFile(string|SplFileObject $file): void {
 		if (!($file instanceof SplFileObject)) {
 			$file = $this->createFileObject($file, true);
 		}
@@ -78,11 +56,9 @@ class FilePrinter extends Printer {
 	}
 
 	/**
-	 * @param string $data
-	 * @since 1.0
-	 *
+	 * @throws MidiException If the output file is <code>null</code>
 	 */
-	protected function printData($data) {
+	protected function printData(string $data): void {
 		if ($this->file === null) {
 			throw new MidiException('Target not set');
 		}
@@ -94,7 +70,4 @@ class FilePrinter extends Printer {
 		$this->file->fwrite($data, strlen($data));
 		$this->bytesWritten += strlen($data);
 	}
-
 }
-
-?>

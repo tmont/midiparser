@@ -1,12 +1,9 @@
 <?php
 
 /**
- * \Tmont\Midi\Event\SetTempoEvent
- *
  * @package    Midi
  * @subpackage Event
- * @copyright  � 2009 Tommy Montgomery <http://phpmidiparser.com/>
- * @since      1.0
+ * @copyright  © 2009 Tommy Montgomery
  */
 
 namespace Tmont\Midi\Event;
@@ -16,28 +13,19 @@ namespace Tmont\Midi\Event;
  *
  * @package    Midi
  * @subpackage Event
- * @since      1.0
  */
 class SetTempoEvent extends MetaEvent {
-
 	/**
-	 * Constructor
-	 *
 	 * @param int $mpqn Microseconds per quarter note
-	 * @since 1.0
-	 *
 	 */
-	public function __construct($mpqn) {
+	public function __construct(int $mpqn) {
 		parent::__construct(array(($mpqn >> 16) & 0xFF, ($mpqn >> 8) & 0xFF, $mpqn & 0xFF));
 	}
 
 	/**
-	 * @return string
-	 * @uses  getBpmFromMpqn()
-	 *
-	 * @since 1.0
+	 * @uses  SetTempoEvent::getBpmFromMpqn()
 	 */
-	public function getParamDescription() {
+	public function getParamDescription(): string {
 		$mpqn = ($this->data[0] << 16) | ($this->data[1] << 8) | $this->data[2];
 		return self::getBpmFromMpqn($mpqn) . ' BPM';
 	}
@@ -47,24 +35,15 @@ class SetTempoEvent extends MetaEvent {
 	 * of microseconds per quarter note
 	 *
 	 * @param int $mpqn The number of microseconds per quarter note
-	 * @return int
-	 * @since 1.0
-	 *
 	 */
-	public static function getBpmFromMpqn($mpqn) {
+	public static function getBpmFromMpqn(int $mpqn): int {
 		return (int)floor(60000000 / $mpqn);
 	}
 
 	/**
-	 * @return int
 	 * @uses  MetaEventType::SET_TEMPO
-	 *
-	 * @since 1.0
 	 */
-	public function getSubtype() {
+	public function getSubtype(): int {
 		return MetaEventType::SET_TEMPO;
 	}
-
 }
-
-?>

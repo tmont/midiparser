@@ -1,12 +1,9 @@
 <?php
 
 /**
- * \Tmont\Midi\Event\SmpteOffsetEvent
- *
  * @package    Midi
  * @subpackage Event
- * @copyright  � 2009 Tommy Montgomery <http://phpmidiparser.com/>
- * @since      1.0
+ * @copyright  © 2009 Tommy Montgomery
  */
 
 namespace Tmont\Midi\Event;
@@ -14,37 +11,27 @@ namespace Tmont\Midi\Event;
 use InvalidArgumentException;
 
 /**
- * Class SmpteOffsetEvent
- *
  * @package    Midi
  * @subpackage Event
- * @since      1.0
  */
 class SmpteOffsetEvent extends MetaEvent {
 
 	/**
-	 * Constructor
-	 *
 	 * @param int $frameRate Valid values: 0 (24fps), 1 (25fps), 2 (30fps drop frame), 3 (30fps)
 	 * @param int $hour Valid values: 0-23
 	 * @param int $min Valid values: 0-59
 	 * @param int $second Valid values: 0-59
 	 * @param int $frame Valid values: 0-59
 	 * @param int $subframe Valid values: 0-99
-	 * @since 1.0
-	 *
 	 */
-	public function __construct($frameRate, $hour, $min, $second, $frame, $subframe) {
+	public function __construct(int $frameRate, int $hour, int $min, int $second, int $frame, int $subframe) {
 		parent::__construct(array(($frameRate << 5) | $hour, $min, $second, $frame, $subframe));
 	}
 
 	/**
-	 * @return string
-	 * @uses  getFrameRateDescription()
-	 *
-	 * @since 1.0
+	 * @uses  SmpteOffsetEvent::getFrameRateDescription()
 	 */
-	public function getParamDescription() {
+	public function getParamDescription(): string {
 		$frameRate = self::getFrameRateDescription(($this->data[0] >> 5) & 0xFF);
 		$hour = $this->data[0] & 0x1F;
 		$minute = $this->data[1];
@@ -60,12 +47,9 @@ class SmpteOffsetEvent extends MetaEvent {
 	 * frame rate types
 	 *
 	 * @param int $frameRate Valid values: 0-3
-	 * @return string
 	 * @throws InvalidArgumentException
-	 * @since 1.0
-	 *
 	 */
-	public static function getFrameRateDescription($frameRate) {
+	public static function getFrameRateDescription(int $frameRate): string {
 		switch ($frameRate) {
 			case 0:
 				return '24fps';
@@ -81,15 +65,9 @@ class SmpteOffsetEvent extends MetaEvent {
 	}
 
 	/**
-	 * @return int
 	 * @uses  MetaEventType::SMPTE_OFFSET
-	 *
-	 * @since 1.0
 	 */
-	public function getSubtype() {
+	public function getSubtype(): int {
 		return MetaEventType::SMPTE_OFFSET;
 	}
-
 }
-
-?>

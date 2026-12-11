@@ -1,12 +1,9 @@
 <?php
 
 /**
- * \Tmont\Midi\Event\NoteAfterTouchEvent
- *
  * @package    Midi
  * @subpackage Event
- * @copyright  � 2009 Tommy Montgomery <http://phpmidiparser.com/>
- * @since      1.0
+ * @copyright  © 2009 Tommy Montgomery
  */
 
 namespace Tmont\Midi\Event;
@@ -18,31 +15,20 @@ use Tmont\Midi\Util\Note;
  *
  * @package    Midi
  * @subpackage Event
- * @since      1.0
  * @todo       Describe what this event actually does
  */
 class NoteAftertouchEvent extends ChannelEvent {
-
 	/**
-	 * @return string
 	 * @uses  Note::getNoteName()
-	 *
-	 * @since 1.0
 	 */
-	public function getParamDescription() {
+	public function getParamDescription(): string {
 		return Note::getNoteName($this->param1) . ' with amount ' . $this->param2;
 	}
 
 	/**
-	 * @return int
 	 * @uses  EventType::NOTE_AFTERTOUCH
-	 *
-	 * @since 1.0
 	 */
-	public function getType() {
+	public function getType(): int {
 		return EventType::NOTE_AFTERTOUCH;
 	}
-
 }
-
-?>

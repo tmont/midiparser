@@ -1,449 +1,307 @@
 <?php
 
 /**
- * \Tmont\Midi\Util\Controller
- *
  * @package    Midi
  * @subpackage Util
- * @copyright  � 2009 Tommy Montgomery <http://phpmidiparser.com/>
- * @since      1.0
+ * @copyright  © 2009 Tommy Montgomery
  */
 
 namespace Tmont\Midi\Util;
+
+use InvalidArgumentException;
 
 /**
  * Enumeration representing the different MIDI controllers
  *
  * @package    Midi
  * @subpackage Util
- * @since      1.0
  */
 final class Controller {
 	/**
 	 * Bank Select
-	 *
-	 * @var int
 	 */
-	const BANK_SELECT = 0x0;
+	const int BANK_SELECT = 0x0;
 	/**
 	 * Modulation
-	 *
-	 * @var int
 	 */
-	const MODULATION = 0x1;
+	const int MODULATION = 0x1;
 	/**
 	 * Breath Controller
-	 *
-	 * @var int
 	 */
-	const BREATH_CONTROLLER = 0x2;
+	const int BREATH_CONTROLLER = 0x2;
 	/**
 	 * Foot Controller
-	 *
-	 * @var int
 	 */
-	const FOOT_CONTROLLER = 0x4;
+	const int FOOT_CONTROLLER = 0x4;
 	/**
 	 * Portamento Time
-	 *
-	 * @var int
 	 */
-	const PORTAMENTO_TIME = 0x5;
+	const int PORTAMENTO_TIME = 0x5;
 	/**
 	 * Data Entry (most significant bits)
-	 *
-	 * @var int
 	 */
-	const DATA_ENTRY = 0x6;
+	const int DATA_ENTRY = 0x6;
 	/**
 	 * Main Volume
-	 *
-	 * @var int
 	 */
-	const MAIN_VOLUME = 0x7;
+	const int MAIN_VOLUME = 0x7;
 	/**
 	 * Balance
-	 *
-	 * @var int
 	 */
-	const BALANCE = 0x8;
+	const int BALANCE = 0x8;
 	/**
 	 * Pan
-	 *
-	 * @var int
 	 */
-	const PAN = 0xA;
+	const int PAN = 0xA;
 	/**
 	 * Expression Controller
-	 *
-	 * @var int
 	 */
-	const EXPRESSION_CONTROLLER = 0xB;
+	const int EXPRESSION_CONTROLLER = 0xB;
 	/**
 	 * Effect Controller #1
-	 *
-	 * @var int
 	 */
-	const EFFECT_CONTROLLER1 = 0xC;
+	const int EFFECT_CONTROLLER1 = 0xC;
 	/**
 	 * Effect Controller #2
-	 *
-	 * @var int
 	 */
-	const EFFECT_CONTROLLER2 = 0xD;
+	const int EFFECT_CONTROLLER2 = 0xD;
 	/**
 	 * General Purpose Controller #1
-	 *
-	 * @var int
 	 */
-	const GENERAL_PURPOSE_CONTROLLER1 = 0x10;
+	const int GENERAL_PURPOSE_CONTROLLER1 = 0x10;
 	/**
 	 * General Purpose Controller #2
-	 *
-	 * @var int
 	 */
-	const GENERAL_PURPOSE_CONTROLLER2 = 0x11;
+	const int GENERAL_PURPOSE_CONTROLLER2 = 0x11;
 	/**
 	 * General Purpose Controller #3
-	 *
-	 * @var int
 	 */
-	const GENERAL_PURPOSE_CONTROLLER3 = 0x12;
+	const int GENERAL_PURPOSE_CONTROLLER3 = 0x12;
 	/**
 	 * General Purpose Controller #4
-	 *
-	 * @var int
 	 */
-	const GENERAL_PURPOSE_CONTROLLER4 = 0x13;
+	const int GENERAL_PURPOSE_CONTROLLER4 = 0x13;
 	/**
 	 * Bank Select (least significant bits)
-	 *
-	 * @var int
 	 */
-	const LSB0 = 0x20;
+	const int LSB0 = 0x20;
 	/**
 	 * Modulation (least significant bits)
-	 *
-	 * @var int
 	 */
-	const LSB1 = 0x21;
+	const int LSB1 = 0x21;
 	/**
 	 * Breath Controller (least significant bits)
-	 *
-	 * @var int
 	 */
-	const LSB2 = 0x22;
+	const int LSB2 = 0x22;
 	/**
 	 * Foot Controller (least significant bits)
-	 *
-	 * @var int
 	 */
-	const LSB4 = 0x24;
+	const int LSB4 = 0x24;
 	/**
 	 * Portamento Time (least significant bits)
-	 *
-	 * @var int
 	 */
-	const LSB5 = 0x25;
+	const int LSB5 = 0x25;
 	/**
 	 * Data Entry (least significant bits)
-	 *
-	 * @var int
 	 */
-	const LSB6 = 0x26;
+	const int LSB6 = 0x26;
 	/**
 	 * Main Volume (least significant bits)
-	 *
-	 * @var int
 	 */
-	const LSB7 = 0x27;
+	const int LSB7 = 0x27;
 	/**
 	 * Balance (least significant bits)
-	 *
-	 * @var int
 	 */
-	const LSB8 = 0x28;
+	const int LSB8 = 0x28;
 	/**
 	 * Pan (least significant bits)
-	 *
-	 * @var int
 	 */
-	const LSB10 = 0x2A;
+	const int LSB10 = 0x2A;
 	/**
 	 * Expression Controller (least significant bits)
-	 *
-	 * @var int
 	 */
-	const LSB11 = 0x2B;
+	const int LSB11 = 0x2B;
 	/**
 	 * Effect Controller #1 (least significant bits)
-	 *
-	 * @var int
 	 */
-	const LSB12 = 0x2C;
+	const int LSB12 = 0x2C;
 	/**
 	 * Effect Controller #2 (least significant bits)
-	 *
-	 * @var int
 	 */
-	const LSB13 = 0x2D;
+	const int LSB13 = 0x2D;
 	/**
 	 * General Purpose Controller #1 (least significant bits)
-	 *
-	 * @var int
 	 */
-	const LSB16 = 0x30;
+	const int LSB16 = 0x30;
 	/**
 	 * General Purpose Controller #2 (least significant bits)
-	 *
-	 * @var int
 	 */
-	const LSB17 = 0x31;
+	const int LSB17 = 0x31;
 	/**
 	 * General Purpose Controller #3 (least significant bits)
-	 *
-	 * @var int
 	 */
-	const LSB18 = 0x32;
+	const int LSB18 = 0x32;
 	/**
 	 * General Purpose Controller #4 (least significant bits)
-	 *
-	 * @var int
 	 */
-	const LSB19 = 0x33;
+	const int LSB19 = 0x33;
 	/**
 	 * Damper Pedal
-	 *
-	 * @var int
 	 */
-	const DAMPER_PEDAL = 0x40;
+	const int DAMPER_PEDAL = 0x40;
 	/**
 	 * Portamento
-	 *
-	 * @var int
 	 */
-	const PORTAMENTO = 0x41;
+	const int PORTAMENTO = 0x41;
 	/**
 	 * Sostenuto Pedal
-	 *
-	 * @var int
 	 */
-	const SOSTENUTO = 0x42;
+	const int SOSTENUTO = 0x42;
 	/**
 	 * Soft Pedal
-	 *
-	 * @var int
 	 */
-	const SOFT_PEDAL = 0x43;
+	const int SOFT_PEDAL = 0x43;
 	/**
 	 * Legato Footswitch
-	 *
-	 * @var int
 	 */
-	const LEGATO_FOOTSWITCH = 0x44;
+	const int LEGATO_FOOTSWITCH = 0x44;
 	/**
 	 * Hold
-	 *
-	 * @var int
 	 */
-	const HOLD2 = 0x45;
+	const int HOLD2 = 0x45;
 	/**
 	 * Sound Controller #1
-	 *
-	 * @var int
 	 */
-	const SOUND_CONTROLLER1 = 0x46;
+	const int SOUND_CONTROLLER1 = 0x46;
 	/**
 	 * Sound Controller #2
-	 *
-	 * @var int
 	 */
-	const SOUND_CONTROLLER2 = 0x47;
+	const int SOUND_CONTROLLER2 = 0x47;
 	/**
 	 * Sound Controller #3
-	 *
-	 * @var int
 	 */
-	const SOUND_CONTROLLER3 = 0x48;
+	const int SOUND_CONTROLLER3 = 0x48;
 	/**
 	 * Sound Controller #4
-	 *
-	 * @var int
 	 */
-	const SOUND_CONTROLLER4 = 0x49;
+	const int SOUND_CONTROLLER4 = 0x49;
 	/**
 	 * Sound Controller #6
-	 *
-	 * @var int
 	 */
-	const SOUND_CONTROLLER6 = 0x4B;
+	const int SOUND_CONTROLLER6 = 0x4B;
 	/**
 	 * Sound Controller #7
-	 *
-	 * @var int
 	 */
-	const SOUND_CONTROLLER7 = 0x4C;
+	const int SOUND_CONTROLLER7 = 0x4C;
 	/**
 	 * Sound Controller #8
-	 *
-	 * @var int
 	 */
-	const SOUND_CONTROLLER8 = 0x4D;
+	const int SOUND_CONTROLLER8 = 0x4D;
 	/**
 	 * Sound Controller #9
-	 *
-	 * @var int
 	 */
-	const SOUND_CONTROLLER9 = 0x4E;
+	const int SOUND_CONTROLLER9 = 0x4E;
 	/**
 	 * Sound Controller #10
-	 *
-	 * @var int
 	 */
-	const SOUND_CONTROLLER10 = 0x4F;
+	const int SOUND_CONTROLLER10 = 0x4F;
 	/**
 	 * General Purpose Controller #5
-	 *
-	 * @var int
 	 */
-	const GENERAL_PURPOSE_CONTROLLER5 = 0x50;
+	const int GENERAL_PURPOSE_CONTROLLER5 = 0x50;
 	/**
 	 * General Purpose Controller #6
-	 *
-	 * @var int
 	 */
-	const GENERAL_PURPOSE_CONTROLLER6 = 0x51;
+	const int GENERAL_PURPOSE_CONTROLLER6 = 0x51;
 	/**
 	 * General Purpose Controller #7
-	 *
-	 * @var int
 	 */
-	const GENERAL_PURPOSE_CONTROLLER7 = 0x52;
+	const int GENERAL_PURPOSE_CONTROLLER7 = 0x52;
 	/**
 	 * General Purpose Controller #8
-	 *
-	 * @var int
 	 */
-	const GENERAL_PURPOSE_CONTROLLER8 = 0x53;
+	const int GENERAL_PURPOSE_CONTROLLER8 = 0x53;
 	/**
 	 * Portamento Control
-	 *
-	 * @var int
 	 */
-	const PORTAMENTO_CONTROL = 0x54;
+	const int PORTAMENTO_CONTROL = 0x54;
 	/**
 	 * Effects Depth #1
-	 *
-	 * @var int
 	 */
-	const EFFECTS_DEPTH1 = 0x5B;
+	const int EFFECTS_DEPTH1 = 0x5B;
 	/**
 	 * Effects Depth #2
-	 *
-	 * @var int
 	 */
-	const EFFECTS_DEPTH2 = 0x5C;
+	const int EFFECTS_DEPTH2 = 0x5C;
 	/**
 	 * Effects Depth #3
-	 *
-	 * @var int
 	 */
-	const EFFECTS_DEPTH3 = 0x5D;
+	const int EFFECTS_DEPTH3 = 0x5D;
 	/**
 	 * Effects Depth #4
-	 *
-	 * @var int
 	 */
-	const EFFECTS_DEPTH4 = 0x5E;
+	const int EFFECTS_DEPTH4 = 0x5E;
 	/**
 	 * Effects Depth #5
-	 *
-	 * @var int
 	 */
-	const EFFECTS_DEPTH5 = 0x5F;
+	const int EFFECTS_DEPTH5 = 0x5F;
 	/**
 	 * Data Increment
-	 *
-	 * @var int
 	 */
-	const DATA_INCREMENT = 0x60;
+	const int DATA_INCREMENT = 0x60;
 	/**
 	 * Data Decrement
-	 *
-	 * @var int
 	 */
-	const DATA_DECREMENT = 0x61;
+	const int DATA_DECREMENT = 0x61;
 	/**
 	 * Non-registered Parameter Number (least significant bits)
-	 *
-	 * @var int
 	 */
-	const NON_REGISTERED_PARAMETER_NUMBER_LSB = 0x62;
+	const int NON_REGISTERED_PARAMETER_NUMBER_LSB = 0x62;
 	/**
 	 * Non-registered Parameter Number (most significant bits)
-	 *
-	 * @var int
 	 */
-	const NON_REGISTERED_PARAMETER_NUMBER_MSB = 0x63;
+	const int NON_REGISTERED_PARAMETER_NUMBER_MSB = 0x63;
 	/**
 	 * Registered Parameter Number (least significant bits)
-	 *
-	 * @var int
 	 */
-	const REGISTERED_PARAMETER_NUMBER_LSB = 0x64;
+	const int REGISTERED_PARAMETER_NUMBER_LSB = 0x64;
 	/**
 	 * Registered Parameter Number (most significant bits)
-	 *
-	 * @var int
 	 */
-	const REGISTERED_PARAMETER_NUMBER_MSB = 0x65;
+	const int REGISTERED_PARAMETER_NUMBER_MSB = 0x65;
 	/**
 	 * Mode Message #1
-	 *
-	 * @var int
 	 */
-	const MODE_MESSAGE1 = 0x79;
+	const int MODE_MESSAGE1 = 0x79;
 	/**
 	 * Mode Message #2
-	 *
-	 * @var int
 	 */
-	const MODE_MESSAGE2 = 0x7A;
+	const int MODE_MESSAGE2 = 0x7A;
 	/**
 	 * Mode Message #3
-	 *
-	 * @var int
 	 */
-	const MODE_MESSAGE3 = 0x7B;
+	const int MODE_MESSAGE3 = 0x7B;
 	/**
 	 * Mode Message #4
-	 *
-	 * @var int
 	 */
-	const MODE_MESSAGE4 = 0x7C;
+	const int MODE_MESSAGE4 = 0x7C;
 	/**
 	 * Mode Message #5
-	 *
-	 * @var int
 	 */
-	const MODE_MESSAGE5 = 0x7D;
+	const int MODE_MESSAGE5 = 0x7D;
 	/**
 	 * Mode Message #6
-	 *
-	 * @var int
 	 */
-	const MODE_MESSAGE6 = 0x7E;
+	const int MODE_MESSAGE6 = 0x7E;
 	/**
 	 * Mode Message #7
-	 *
-	 * @var int
 	 */
-	const MODE_MESSAGE7 = 0x7F;
+	const int MODE_MESSAGE7 = 0x7F;
 
 	/**
 	 * @ignore
 	 */
-	private static $controllerMap = array(
+	private static array $controllerMap = array(
 		self::BANK_SELECT => 'Bank Select',
 		self::MODULATION => 'Modulation',
 		self::BREATH_CONTROLLER => 'Breath Controller',
@@ -513,27 +371,22 @@ final class Controller {
 		self::MODE_MESSAGE4 => 'Mode Message #4',
 		self::MODE_MESSAGE5 => 'Mode Message #5',
 		self::MODE_MESSAGE6 => 'Mode Message #6',
-		self::MODE_MESSAGE7 => 'Mode Message #7'
+		self::MODE_MESSAGE7 => 'Mode Message #7',
 	);
 
 	/**
 	 * Gets the description of a controller
 	 *
-	 * @param int $controller One of the {@link Controller} constants
+	 * @param int $controller One of the Controller constants
 	 * @return string
 	 * @throws InvalidArgumentException
 	 * @todo  Fix the name of this method
-	 *
-	 * @since 1.0
 	 */
-	public static function getControllerName($controller) {
+	public static function getControllerName(int $controller): string {
 		if (!isset(self::$controllerMap[$controller])) {
-			throw new \InvalidArgumentException('Invalid controller');
+			throw new InvalidArgumentException('Invalid controller');
 		}
 
 		return self::$controllerMap[$controller];
 	}
-
 }
-
-?>

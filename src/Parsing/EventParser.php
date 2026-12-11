@@ -1,18 +1,17 @@
 <?php
 
 /**
- * \Tmont\Midi\Parsing\EventParser
- *
  * @package    Midi
  * @subpackage Parsing
- * @copyright  2009 Tommy Montgomery <http://phpmidiparser.com/>
- * @since      1.0
+ * @copyright  2009 Tommy Montgomery
  */
 
 namespace Tmont\Midi\Parsing;
 
 use Tmont\Midi\Event;
+use Tmont\Midi\Event\ChannelEvent;
 use Tmont\Midi\Event\EventFactory;
+use Tmont\Midi\MidiException;
 use Tmont\Midi\Util\Util;
 
 /**
@@ -20,27 +19,14 @@ use Tmont\Midi\Util\Util;
  *
  * @package    Midi
  * @subpackage Parsing
- * @since      1.0
  */
 class EventParser extends Parser {
-
 	/**
 	 * The current continuation event type
-	 *
-	 * @var int|null
 	 */
-	protected $continuationEvent;
+	protected ?int $continuationEvent = null;
+	private EventFactory $eventFactory;
 
-	/**
-	 * @var EventFactory
-	 */
-	private $eventFactory;
-
-	/**
-	 * @param EventFactory $eventFactory
-	 * @since 1.0
-	 *
-	 */
 	public function __construct(?EventFactory $eventFactory = null) {
 		parent::__construct();
 
@@ -49,17 +35,14 @@ class EventParser extends Parser {
 	}
 
 	/**
-	 * @return Event
-	 * @throws {@link ParseException}
+	 * @throws ParseException|MidiException
 	 * @uses  Util::unpack()
-	 * @uses  parseChannelEvent()
-	 * @uses  parseMetaEvent()
-	 * @uses  parseSystemExclusiveEvent()
-	 *
-	 * @since 1.0
-	 * @uses  read()
+	 * @uses  EventParser::parseChannelEvent()
+	 * @uses  EventParser::parseMetaEvent()
+	 * @uses  EventParser::parseSystemExclusiveEvent()
+	 * @uses  Parser::read()
 	 */
-	public function parse() {
+	public function parse(): Event {
 		$byte = $this->read(1, true);
 
 		$eventType = Util::unpack($byte);
@@ -94,17 +77,14 @@ class EventParser extends Parser {
 	/**
 	 * Parses the buffer stream for a channel event
 	 *
-	 * @param int $eventType See {@link EventType}
+	 * @param int $eventType See <code>EventType</code>
 	 * @param bool $isContinuation Whether the event is a continuation of a previous event
-	 * @return ChannelEvent
+	 * @throws MidiException
 	 * @uses  ChannelEvent::setContinuation()
 	 * @uses  EventFactory::createChannelEvent()
-	 *
-	 * @since 1.0
 	 * @uses  Util::unpack()
-	 * @uses  getChannelEvent()
 	 */
-	protected function parseChannelEvent($eventType, $isContinuation) {
+	protected function parseChannelEvent(int $eventType, bool $isContinuation): ChannelEvent {
 		$type = $eventType & 0xF0;
 		if ($type === 0xC0 || $type === 0xD0) {
 			$data = Util::unpack($this->read(1, true));
@@ -124,15 +104,12 @@ class EventParser extends Parser {
 	/**
 	 * Parses the buffer stream for a meta event
 	 *
-	 * @return MetaEvent
-	 * @uses  read()
+	 * @uses  Parser::read()
 	 * @uses  Util::unpack()
-	 * @uses  getDelta()
+	 * @uses  Parser::getDelta()
 	 * @uses  EventFactory::createMetaEvent()
-	 *
-	 * @since 1.0
 	 */
-	protected function parseMetaEvent() {
+	protected function parseMetaEvent(): Event\MetaEvent {
 		$metaEventType = Util::unpack($this->read(1, true));
 		$metaEventType = $metaEventType[0];
 		$length = $this->getDelta();
@@ -144,19 +121,13 @@ class EventParser extends Parser {
 	/**
 	 * Parses the buffer stream for a system exclusive event
 	 *
-	 * @return SystemExclusiveEvent
-	 * @uses  getDelta()
-	 * @uses  read()
+	 * @uses  Parser::getDelta()
+	 * @uses  Parser::read()
 	 * @uses  EventFactory::createSystemExclusiveEvent()
-	 *
-	 * @since 1.0
 	 */
-	protected function parseSystemExclusiveEvent() {
+	protected function parseSystemExclusiveEvent(): Event\SystemExclusiveEvent {
 		$length = $this->getDelta();
 		$data = $this->read($length, true);
 		return $this->eventFactory->createSystemExclusiveEvent(str_split($data));
 	}
-
 }
-
-?>

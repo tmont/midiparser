@@ -1,11 +1,8 @@
 <?php
 
 /**
- * Tmont\Midi\Delta
- *
  * @package   Midi
- * @copyright � 2009 Tommy Montgomery <http://phpmidiparser.com>
- * @since     1.0
+ * @copyright © 2009 Tommy Montgomery
  */
 
 namespace Tmont\Midi;
@@ -16,66 +13,39 @@ use Tmont\Midi\Util\Util;
  * Represents a variable-length delta time
  *
  * @package Midi
- * @since   1.0
  */
 class Delta implements Chunk {
+	private int $ticks;
 
 	/**
-	 * @var int
-	 */
-	private $ticks;
-
-	/**
-	 * Constructor
-	 *
 	 * @param int $ticks The number of MIDI clock ticks in this delta event
-	 * @since 1.0
-	 *
 	 */
-	public function __construct($ticks) {
+	public function __construct(int $ticks) {
 		$this->ticks = $ticks;
 	}
 
 	/**
-	 * Describe this function
-	 *
-	 * @return array
-	 * @since 1.0
-	 *
+	 * @return array [0] => ticks
 	 */
-	public function getData() {
+	public function getData(): array {
 		return array($this->ticks);
 	}
 
 	/**
-	 * @return binary
 	 * @uses  Util::getDeltaByteSequence()
-	 *
-	 * @since 1.0
 	 */
-	public function toBinary() {
+	public function toBinary(): string {
 		return Util::getDeltaByteSequence($this->ticks);
 	}
 
-	/**
-	 * @return string
-	 * @since 1.0
-	 *
-	 */
-	public function __toString() {
+	public function __toString(): string {
 		return 'Delta value: ' . $this->ticks;
 	}
 
 	/**
-	 * @return int
-	 * @uses  toBinary()
-	 *
-	 * @since 1.0
+	 * @uses  Delta::toBinary()
 	 */
-	public function getLength() {
+	public function getLength(): int {
 		return strlen($this->toBinary());
 	}
-
 }
-
-?>

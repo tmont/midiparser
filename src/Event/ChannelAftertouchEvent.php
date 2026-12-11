@@ -1,12 +1,9 @@
 <?php
 
 /**
- * Tmont\Midi\Event\ChannelAftertouchEvent
- *
  * @package    Midi
  * @subpackage Event
- * @copyright  � 2009 Tommy Montgomery <http://phpmidiparser.com/>
- * @since      1.0
+ * @copyright  © 2009 Tommy Montgomery
  */
 
 namespace Tmont\Midi\Event;
@@ -16,39 +13,21 @@ namespace Tmont\Midi\Event;
  *
  * @package    Midi
  * @subpackage Event
- * @since      1.0
  * @todo       Document what this event actually does
  */
 class ChannelAftertouchEvent extends ChannelEvent {
-
-	/**
-	 * @return string
-	 * @since 1.0
-	 *
-	 */
-	public function getParamDescription() {
+	public function getParamDescription(): string {
 		return 'aftertouch pressure [' . $this->param1 . ']';
 	}
 
 	/**
-	 * @return int
 	 * @uses  EventType::CHANNEL_AFTERTOUCH
-	 *
-	 * @since 1.0
 	 */
-	public function getType() {
+	public function getType(): int {
 		return EventType::CHANNEL_AFTERTOUCH;
 	}
 
-	/**
-	 * @return int
-	 * @since 1.0
-	 *
-	 */
-	public function getLength() {
+	public function getLength(): int {
 		return 2;
 	}
-
 }
-
-?>

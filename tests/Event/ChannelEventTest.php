@@ -17,8 +17,8 @@ class ChannelEventTest extends TestCase {
 
 	private function createEmptyChannelEvent(): ChannelEvent {
 		return new class(...$this->ctorArgs) extends ChannelEvent {
-			public function getType() { throw new \Exception(); }
-			public function getParamDescription() { throw new \Exception(); }
+			public function getType(): int { throw new \Exception(); }
+			public function getParamDescription(): string { throw new \Exception(); }
 		};
 	}
 

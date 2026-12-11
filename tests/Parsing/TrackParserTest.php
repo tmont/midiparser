@@ -7,6 +7,7 @@ use PHPUnit\Framework\TestCase;
 use SplTempFileObject;
 use Tmont\Midi\Chunk;
 use Tmont\Midi\Delta;
+use Tmont\Midi\Event;
 use Tmont\Midi\Event\EndOfTrackEvent;
 use Tmont\Midi\Parsing\DeltaParser;
 use Tmont\Midi\Parsing\EventParser;
@@ -128,7 +129,7 @@ class TrackParserTest extends TestCase {
 	}
 
 	public function testParseWithExceedingTrackLength() {
-		$expectedChunk = $this->createPartialMock(Chunk::class, array('getLength', 'getData', '__toString', 'toBinary'));
+		$expectedChunk = $this->createMock(Event::class);
 		$expectedChunk->expects($this->once())
 			->method('getLength')
 			->willReturn(10);
@@ -158,7 +159,7 @@ class TrackParserTest extends TestCase {
 	}
 
 	public function testParseWhileInEventState1() {
-		$expectedChunk = $this->createPartialMock(Chunk::class, array('getLength', 'getData', '__toString', 'toBinary'));
+		$expectedChunk = $this->createMock(Event::class);
 		$expectedChunk->expects($this->once())
 			->method('getLength')
 			->willReturn(10);
@@ -229,7 +230,7 @@ class TrackParserTest extends TestCase {
 	}
 
 	public function testParseWhileInEventStateWithInvalidEndOfTrack() {
-		$expectedChunk = $this->createPartialMock(Chunk::class, array('getLength', 'toBinary', 'getData', '__toString'));
+		$expectedChunk = $this->createMock(Event::class);
 		$expectedChunk->expects($this->once())
 			->method('getLength')
 			->willReturn(10);

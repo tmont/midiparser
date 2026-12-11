@@ -1,12 +1,9 @@
 <?php
 
 /**
- * \Tmont\Midi\Parsing\ParseException
- *
  * @package    Midi
  * @subpackage Parsing
- * @copyright  � 2009 Tommy Montgomery <http://phpmidiparser.com/>
- * @since      1.0
+ * @copyright  © 2009 Tommy Montgomery
  */
 
 namespace Tmont\Midi\Parsing;
@@ -18,9 +15,5 @@ use Tmont\Midi\MidiException;
  *
  * @package    Midi
  * @subpackage Parsing
- * @since      1.0
  */
-class ParseException extends MidiException {
-}
-
-?>
+class ParseException extends MidiException {}

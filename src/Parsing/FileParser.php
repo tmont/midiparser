@@ -1,18 +1,17 @@
 <?php
 
 /**
- * \Tmont\Midi\Parsing\FileParser
- *
  * @package    Midi
  * @subpackage Parsing
- * @copyright  � 2009 Tommy Montgomery <http://phpmidiparser.com/>
- * @since      1.0
+ * @copyright  © 2009 Tommy Montgomery
  */
 
 namespace Tmont\Midi\Parsing;
 
+use InvalidArgumentException;
 use Tmont\Midi\Chunk;
 use Tmont\Midi\FileHeader;
+use Tmont\Midi\MidiException;
 use Tmont\Midi\Util\Util;
 
 /**
@@ -20,38 +19,26 @@ use Tmont\Midi\Util\Util;
  *
  * @package    Midi
  * @subpackage Parsing
- * @since      1.0
  */
 class FileParser extends Parser {
-
-	/**
-	 * @var TrackParser
-	 */
-	private $trackParser;
+	private TrackParser $trackParser;
 
 	/**
 	 * The number of tracks parsed thus far
-	 *
-	 * @var int
 	 */
-	private $tracksParsed;
+	private int $tracksParsed;
 
 	/**
 	 * The number of tracks expected to be parsed
-	 *
-	 * @var int
 	 */
-	private $tracksExpected;
+	private int $tracksExpected;
 
 	/**
-	 * Constructor
-	 *
-	 * The parse state is initialized to {@link ParseState::FILE_HEADER}.
+	 * The parse state is initialized to <code>ParseState::FILE_HEADER</code>
 	 *
 	 * @param ?TrackParser $trackParser
-	 * @uses  setState()
+	 * @uses  Parser::setState()
 	 *
-	 * @since 1.0
 	 */
 	public function __construct(?TrackParser $trackParser = null) {
 		parent::__construct();
@@ -66,10 +53,8 @@ class FileParser extends Parser {
 	 * Gets the number of tracks that have been parsed so far
 	 *
 	 * @return int
-	 * @since 1.0
-	 *
 	 */
-	public function getTracksParsed() {
+	public function getTracksParsed(): int {
 		return $this->tracksParsed;
 	}
 
@@ -77,31 +62,25 @@ class FileParser extends Parser {
 	 * Gets the number of tracks that should be in the MIDI file
 	 *
 	 * @return int
-	 * @since 1.0
-	 *
 	 */
-	public function getTracksExpected() {
+	public function getTracksExpected(): int {
 		return $this->tracksExpected;
 	}
 
 	/**
-	 * @since 1.0
 	 * @uses  TrackParser::setFile()
 	 */
-	protected function afterLoad() {
+	protected function afterLoad(): void {
 		$this->trackParser->setFile($this->file);
 	}
 
 	/**
 	 * Gets the raw binary file header
 	 *
-	 * @return binary
-	 * @uses  read()
+	 * @uses  Parser::read()
 	 * @uses  FileHeader::LENGTH
-	 *
-	 * @since 1.0
 	 */
-	protected function getRawFileHeader() {
+	protected function getRawFileHeader(): string {
 		return $this->read(FileHeader::LENGTH, true);
 	}
 
@@ -109,17 +88,14 @@ class FileParser extends Parser {
 	 * Parses the given file header
 	 *
 	 * @param string $header Binary string
-	 * @return FileHeader
-	 * @throws {@link ParseException} if the file header is not a valid MIDI file header
-	 * @throws \InvalidArgumentException
+	 * @throws ParseException if the file header is not a valid MIDI file header
+	 * @throws InvalidArgumentException If the provided data is not the correct size (<code>FileHeader::LENGTH</code>)
 	 * @uses  FileHeader::LENGTH
 	 * @uses  Util::unpack()
-	 *
-	 * @since 1.0
 	 */
-	public function parseFileHeader($header) {
+	public function parseFileHeader(string $header): FileHeader {
 		if (strlen($header) !== FileHeader::LENGTH) {
-			throw new \InvalidArgumentException('MIDI file header must be ' . FileHeader::LENGTH . ' bytes');
+			throw new InvalidArgumentException('MIDI file header must be ' . FileHeader::LENGTH . ' bytes');
 		}
 
 		$id = Util::unpack(substr($header, 0, 4));
@@ -147,15 +123,15 @@ class FileParser extends Parser {
 	}
 
 	/**
-	 * @throws {@link ParseException}
-	 * @uses  parseFileHeader()
-	 * @uses  getRawFileHeader()
+	 * @throws ParseException If EOF is encountered unexpectedly
+	 * @throws StateException If the internal parse state gets out of sync
+	 * @throws MidiException
+	 * @uses  FileParser::parseFileHeader()
+	 * @uses  FileParser::getRawFileHeader()
 	 * @uses  Chunk::getData()
 	 * @uses  TrackParser::parse()
 	 * @uses  TrackParser::getState()
-	 *
-	 * @since 1.0
-	 * @uses  getState()
+	 * @uses  Parser::getState()
 	 */
 	public function parse(): ?Chunk {
 		$chunk = null;
@@ -196,7 +172,4 @@ class FileParser extends Parser {
 
 		return $chunk;
 	}
-
 }
-
-?>

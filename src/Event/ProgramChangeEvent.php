@@ -1,12 +1,9 @@
 <?php
 
 /**
- * \Tmont\Midi\Event\ProgramChangeEvent
- *
  * @package    Midi
  * @subpackage Event
- * @copyright  � 2009 Tommy Montgomery <http://phpmidiparser.com/>
- * @since      1.0
+ * @copyright  © 2009 Tommy Montgomery
  */
 
 namespace Tmont\Midi\Event;
@@ -21,39 +18,23 @@ use Tmont\Midi\Util\Instrument;
  *
  * @package    Midi
  * @subpackage Event
- * @since      1.0
  */
 class ProgramChangeEvent extends ChannelEvent {
-
 	/**
-	 * @return string
 	 * @uses  Instrument::getInstrumentName()
-	 *
-	 * @since 1.0
 	 */
-	public function getParamDescription() {
+	public function getParamDescription(): string {
 		return Instrument::getInstrumentName($this->param1);
 	}
 
 	/**
-	 * @return int
 	 * @uses  EventType::PROGRAM_CHANGE
-	 *
-	 * @since 1.0
 	 */
-	public function getType() {
+	public function getType(): int {
 		return EventType::PROGRAM_CHANGE;
 	}
 
-	/**
-	 * @return int
-	 * @since 1.0
-	 *
-	 */
-	public function getLength() {
+	public function getLength(): int {
 		return 2;
 	}
-
 }
-
-?>

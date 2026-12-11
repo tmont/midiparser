@@ -69,11 +69,6 @@ class TimerTest extends TestCase {
 		$this->assertEquals(240, $this->obj->getTimeDivision());
 	}
 
-	public function testConstructorThrowsInvalidArgumentException() {
-		$this->expectException(InvalidArgumentException::class);
-		new Timer('foo');
-	}
-
 	public function testConstructorThrowsDomainException() {
 		$this->expectException(DomainException::class);
 		new Timer(0);

@@ -1,12 +1,9 @@
 <?php
 
 /**
- * Tmont\Midi\Event\ChannelPrefixEvent
- *
  * @package    Midi
  * @subpackage Event
- * @copyright  � 2009 Tommy Montgomery <http://phpmidiparser.com/>
- * @since      1.0
+ * @copyright  © 2009 Tommy Montgomery
  */
 
 namespace Tmont\Midi\Event;
@@ -16,41 +13,25 @@ namespace Tmont\Midi\Event;
  *
  * @package    Midi
  * @subpackage Event
- * @since      1.0
  * @todo       Document what this event actually does
  */
 class ChannelPrefixEvent extends MetaEvent {
 
 	/**
-	 * Constructor
-	 *
 	 * @param int $channel Valid values: 0-15
-	 * @since 1.0
-	 *
 	 */
-	public function __construct($channel) {
+	public function __construct(int $channel) {
 		parent::__construct(array($channel));
 	}
 
-	/**
-	 * @return string
-	 * @since 1.0
-	 *
-	 */
-	public function getParamDescription() {
+	public function getParamDescription(): string {
 		return 'channel: ' . $this->data[0];
 	}
 
 	/**
-	 * @return int
 	 * @uses  MetaEventType::CHANNEL_PREFIX
-	 *
-	 * @since 1.0
 	 */
-	public function getSubtype() {
+	public function getSubtype(): int {
 		return MetaEventType::CHANNEL_PREFIX;
 	}
-
 }
-
-?>

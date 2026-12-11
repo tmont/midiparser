@@ -1,12 +1,9 @@
 <?php
 
 /**
- * Tmont\Midi\Event\ChannelEvent
- *
  * @package    Midi
  * @subpackage Event
- * @copyright  � 2009 Tommy Montgomery <http://phpmidiparser.com/>
- * @since      1.0
+ * @copyright  © 2009 Tommy Montgomery
  */
 
 namespace Tmont\Midi\Event;
@@ -19,43 +16,24 @@ use Tmont\Midi\Util\Util;
  *
  * @package    Midi
  * @subpackage Event
- * @since      1.0
  */
 abstract class ChannelEvent implements Event, Parameterized {
-
 	/**
 	 * The channel this event is associated with (0-15)
-	 *
-	 * @var int
 	 */
-	protected $channel;
+	protected int $channel;
+	protected int $param1;
+	protected ?int $param2;
+	private bool $isContinuation;
 
 	/**
-	 * @var int
-	 */
-	protected $param1;
-
-	/**
-	 * @var int
-	 */
-	protected $param2;
-
-	/**
-	 * @var bool
-	 */
-	private $isContinuation;
-
-	/**
-	 * Constructor
-	 *
 	 * @param int $channel 4-bit integer
 	 * @param int $param1 8-bit integer
-	 * @param int $param2 8-bit integer
+	 * @param ?int $param2 8-bit integer
 	 * @param bool $isContinuation
-	 * @since 1.0
 	 *
 	 */
-	public function __construct($channel, $param1, $param2 = null, $isContinuation = false) {
+	public function __construct(int $channel, int $param1, ?int $param2 = null, bool $isContinuation = false) {
 		$this->channel = $channel;
 		$this->param1 = $param1;
 		$this->param2 = $param2;
@@ -63,41 +41,30 @@ abstract class ChannelEvent implements Event, Parameterized {
 	}
 
 	/**
-	 * Gets a string representation of this event
-	 *
 	 * @return string
 	 * @uses    EventType::getEventName()
-	 * @uses    getType()
-	 * @uses    getParamDescription()
-	 *
-	 * @since 1.0
+	 * @uses    Event::getType()
+	 * @uses    Event::getParamDescription()
 	 */
-	public function __toString() {
+	public function __toString(): string {
 		return EventType::getEventName($this->getType()) . ' (channel ' . $this->channel . '): ' . $this->getParamDescription();
 	}
 
 	/**
-	 * Gets a binary representation of this event
-	 *
-	 * @return binary
 	 * @uses  Util::pack()
-	 *
-	 * @since 1.0
+	 * @uses  ChannelEvent::isContinuation()
+	 * @uses  Event::getType()
 	 */
-	public function toBinary() {
+	public function toBinary(): string {
 		$binary = ($this->isContinuation()) ? '' : Util::pack($this->getType() | $this->channel);
 		$binary .= Util::pack($this->param1, $this->param2);
 		return $binary;
 	}
 
 	/**
-	 * Gets the data associated with this event
-	 *
 	 * @return array [0] => channel, [1] => param1, [2] => param2
-	 * @since 1.0
-	 *
 	 */
-	public function getData() {
+	public function getData(): array {
 		return array(
 			$this->channel,
 			$this->param1,
@@ -105,40 +72,21 @@ abstract class ChannelEvent implements Event, Parameterized {
 		);
 	}
 
-	/**
-	 * Gets the length of this event in bytes
-	 *
-	 * @return int
-	 * @since 1.0
-	 *
-	 */
-	public function getLength() {
+	public function getLength(): int {
 		return ($this->isContinuation) ? 2 : 3;
 	}
 
 	/**
 	 * Sets whether this event is a continuation event
-	 *
-	 * @param bool $isContinuation
-	 * @return bool
-	 * @since 1.0
-	 *
 	 */
-	public function setContinuation($isContinuation) {
-		$this->isContinuation = (bool)$isContinuation;
+	public function setContinuation(bool $isContinuation): void {
+		$this->isContinuation = $isContinuation;
 	}
 
 	/**
 	 * Gets whether this event is a continuation event
-	 *
-	 * @return bool
-	 * @since 1.0
-	 *
 	 */
-	public function isContinuation() {
+	public function isContinuation(): bool {
 		return $this->isContinuation;
 	}
-
 }
-
-?>

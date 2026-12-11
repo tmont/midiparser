@@ -1,12 +1,9 @@
 <?php
 
 /**
- * \Tmont\Midi\Reporting\TextFormatter
- *
  * @package    Midi
  * @subpackage Reporting
- * @copyright  � 2009 Tommy Montgomery <http://phpmidiparser.com/>
- * @since      1.0
+ * @copyright  © 2009 Tommy Montgomery
  */
 
 namespace Tmont\Midi\Reporting;
@@ -21,98 +18,64 @@ use Tmont\Midi\Event;
  *
  * @package    Midi
  * @subpackage Reporting
- * @since      1.0
  */
 class TextFormatter extends Formatter {
-
 	/**
 	 * The indentation string
-	 *
-	 * @var string
 	 */
-	protected $indent;
+	protected string $indent;
 
 	/**
 	 * The number of the current track
-	 *
-	 * @var int
 	 */
-	protected $currentTrack;
+	protected int $currentTrack;
 
-	/**
-	 * Constructor
-	 *
-	 * @since 1.0
-	 */
 	public function __construct() {
+		parent::__construct();
 		$this->indent = '';
 		$this->currentTrack = 1;
 	}
 
 	/**
 	 * Centralized place to output text
-	 *
-	 * @param string $text
-	 * @since 1.0
-	 *
 	 */
-	protected function formatText($text) {
+	protected function formatText(string $text): string {
 		return $this->indent . $text . "\n";
 	}
 
-	/**
-	 * Increases the indentation
-	 *
-	 * @since 1.0
-	 */
-	protected function increaseIndent() {
+	protected function increaseIndent(): void {
 		$this->indent .= '  ';
 	}
 
-	/**
-	 * Decreases the indentation
-	 *
-	 * @since 1.0
-	 */
-	protected function decreaseIndent() {
+	protected function decreaseIndent(): void {
 		$this->indent = substr($this->indent, 0, -2);
 	}
 
 	/**
-	 * @return string
-	 * @uses  formatText()
-	 * @uses  increaseIndent()
-	 *
-	 * @since 1.0
+	 * @uses  TextFormatter::formatText()
+	 * @uses  TextFormatter::increaseIndent()
 	 */
-	public function beforeFile() {
+	public function beforeFile(): string {
 		$text = $this->formatText('---- FILE START ----');
 		$this->increaseIndent();
 		return $text;
 	}
 
 	/**
-	 * @return string
-	 * @uses  formatText()
-	 * @uses  increaseIndent()
-	 *
-	 * @since 1.0
+	 * @uses  TextFormatter::formatText()
+	 * @uses  TextFormatter::increaseIndent()
 	 */
-	public function beforeFileHeader(FileHeader $fileHeader) {
+	public function beforeFileHeader(FileHeader $fileHeader): string {
 		$text = $this->formatText('---- FILE HEADER ----');
 		$this->increaseIndent();
 		return $text;
 	}
 
 	/**
-	 * @param FileHeader $fileHeader
-	 * @return string
-	 * @uses  formatText()
-	 *
-	 * @since 1.0
+	 * @uses  TextFormatter::formatText()
 	 * @uses  FileHeader::getData()
 	 */
-	public function formatFileHeader(FileHeader $fileHeader) {
+	public function formatFileHeader(FileHeader $fileHeader): string {
 		list($format, $tracks, $timeDivision) = $fileHeader->getData();
 
 		$text = $this->formatText('format:        ' . $format);
@@ -122,23 +85,19 @@ class TextFormatter extends Formatter {
 	}
 
 	/**
-	 * @since 1.0
-	 * @uses  decreaseIndent()
+	 * @uses  TextFormatter::decreaseIndent()
 	 */
-	public function afterFileHeader(FileHeader $fileHeader) {
+	public function afterFileHeader(FileHeader $fileHeader): string {
 		$this->decreaseIndent();
+		return '';
 	}
 
 	/**
-	 * @param TrackHeader $trackHeader
-	 * @return string
-	 * @uses  formatText()
-	 * @uses  decreaseIndent()
-	 *
-	 * @since 1.0
+	 * @uses  TextFormatter::formatText()
+	 * @uses  TextFormatter::decreaseIndent()
 	 * @uses  TrackHeader::getData()
 	 */
-	public function formatTrackHeader(TrackHeader $trackHeader) {
+	public function formatTrackHeader(TrackHeader $trackHeader): string {
 		list($size) = $trackHeader->getData();
 
 		$text = $this->formatText('---- TRACK ' . $this->currentTrack . ' (' . $size . ' bytes) ----');
@@ -148,39 +107,27 @@ class TextFormatter extends Formatter {
 	}
 
 	/**
-	 * @param Delta $delta
-	 *
-	 * @return string
-	 * @uses  formatText()
-	 *
-	 * @since 1.0
+	 * @uses  TextFormatter::formatText()
 	 * @uses  Delta::getData()
 	 */
-	public function formatDelta(Delta $delta) {
+	public function formatDelta(Delta $delta): string {
 		list($ticks) = $delta->getData();
 		return $this->formatText('delta: ' . $ticks);
 	}
 
 	/**
-	 * @param Event $event
-	 * @return string
 	 * @uses  Event::__toString()
-	 *
-	 * @since 1.0
-	 * @uses  formatText()
+	 * @uses  TextFormatter::formatText()
 	 */
-	public function formatEvent(Event $event) {
+	public function formatEvent(Event $event): string {
 		return $this->formatText($event->__toString());
 	}
 
 	/**
-	 * @since 1.0
-	 * @uses  decreaseIndent()
+	 * @uses  TextFormatter::decreaseIndent()
 	 */
-	public function afterTrack() {
+	public function afterTrack(): string {
 		$this->decreaseIndent();
+		return '';
 	}
-
 }
-
-?>

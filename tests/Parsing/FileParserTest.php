@@ -128,7 +128,7 @@ class FileParserTest extends TestCase {
 	}
 
 	public function testParseWhileInFileHeaderState() {
-		$header = $this->createStub(FileHeader::class);
+		$header = new FileHeader(0, 1, 240);
 
 		$this->obj = $this->createPartialMock(FileParser::class, array('getState', 'read', 'parseFileHeader'));
 		$this->obj->expects($this->once())

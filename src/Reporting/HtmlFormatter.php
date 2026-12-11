@@ -1,12 +1,9 @@
 <?php
 
 /**
- * \Tmont\Midi\Reporting\HtmlFormatter
- *
  * @package    Midi
  * @subpackage Reporting
- * @copyright  � 2009 Tommy Montgomery <http://phpmidiparser.com/>
- * @since      1.0
+ * @copyright  © 2009 Tommy Montgomery
  */
 
 namespace Tmont\Midi\Reporting;
@@ -15,7 +12,6 @@ use Tmont\Midi\Chunk;
 use Tmont\Midi\Delta;
 use Tmont\Midi\FileHeader;
 use Tmont\Midi\TrackHeader;
-use Tmont\Midi\Version;
 use Tmont\Midi\Event;
 use Tmont\Midi\Event\ChannelEvent;
 use Tmont\Midi\Event\MetaEvent;
@@ -26,38 +22,20 @@ use Tmont\Midi\Util\Util;
  *
  * @package    Midi
  * @subpackage Reporting
- * @since      1.0
  */
 class HtmlFormatter extends Formatter {
-
-	const VERSION = '1.1.0';
+	const string VERSION = '1.1.0';
 
 	/**
 	 * The number of the current track
-	 *
-	 * @var int
 	 */
-	protected $currentTrack;
+	protected int $currentTrack = 0;
+	protected int $offset = 0;
+	private bool $multiFile;
+	private ?Delta $delta;
 
-	/**
-	 * @var int
-	 */
-	protected $offset;
-
-	/**
-	 * @var bool
-	 */
-	private $multiFile;
-
-	/**
-	 * @var Delta
-	 */
-	private $delta;
-
-	/**
-	 * @since 1.0
-	 */
 	public function __construct() {
+		parent::__construct();
 		$this->currentTrack = 0;
 		$this->offset = 0;
 		$this->multiFile = false;
@@ -67,34 +45,20 @@ class HtmlFormatter extends Formatter {
 	/**
 	 * Sets whether this formatter is for multiple HTML files
 	 * or a single HTML file
-	 *
-	 * @param bool $multiFile
-	 * @since 1.0
-	 *
 	 */
-	public function setMultiFile($multiFile) {
-		$this->multiFile = (bool)$multiFile;
+	public function setMultiFile(bool $multiFile): void {
+		$this->multiFile = $multiFile;
 	}
 
 	/**
 	 * Formats the file pointer offset
-	 *
-	 * @param int $offset
-	 * @return string
-	 * @since 1.0
-	 *
 	 */
-	public function formatOffset($offset) {
+	public function formatOffset(int $offset): string {
 		$offset = '0x' . strtoupper(str_pad(dechex($offset), 8, '0', STR_PAD_LEFT));
 		return "<td><tt>$offset</tt></td>";
 	}
 
-	/**
-	 * @return string
-	 * @since 1.0
-	 *
-	 */
-	public function beforeFile() {
+	public function beforeFile(): string {
 		$page = ($this->multiFile) ? '<div id="page"> </div>' : '';
 		$title = ($this->multiFile) ? 'page' : 'track';
 
@@ -126,15 +90,13 @@ HTML;
 	/**
 	 * @param Chunk $chunk
 	 * @return string
-	 * @uses  formatOffset()
+	 * @uses  HtmlFormatter::formatOffset()
 	 * @uses  Util::binaryToHex()
 	 * @uses  Chunk::toBinary()
 	 * @uses  Chunk::getLength()
-	 *
-	 * @since 1.0
-	 * @uses  getChunkClass()
+	 * @uses  HtmlFormatter::getChunkClass()
 	 */
-	public function beforeChunk(Chunk $chunk) {
+	public function beforeChunk(Chunk $chunk): string {
 		$text = '';
 
 		if ($chunk instanceof Delta) {
@@ -151,13 +113,8 @@ HTML;
 
 	/**
 	 * Gets the CSS class for the chunk type
-	 *
-	 * @param Chunk $chunk
-	 * @return string
-	 * @since 1.0
-	 *
 	 */
-	private function getChunkClass(Chunk $chunk) {
+	private function getChunkClass(Chunk $chunk): string {
 		if ($chunk instanceof ChannelEvent) {
 			return 'channel';
 		} else if ($chunk instanceof MetaEvent) {
@@ -167,33 +124,18 @@ HTML;
 		}
 	}
 
-	/**
-	 * @param Chunk $chunk
-	 * @return string
-	 * @since 1.0
-	 *
-	 */
-	public function afterChunk(Chunk $chunk) {
+	public function afterChunk(Chunk $chunk): string {
 		return $chunk instanceof Delta ? '' : '</tr>';
 	}
 
-	/**
-	 * @return string
-	 * @since 1.0
-	 *
-	 */
-	public function beforeFileHeader(FileHeader $fileHeader) {
+	public function beforeFileHeader(FileHeader $fileHeader): string {
 		return "\t\t\t\t\t<tbody>\n";
 	}
 
 	/**
-	 * @param FileHeader $fileHeader
-	 * @return string
-	 * @since 1.0
 	 * @uses  FileHeader::getData()
-	 *
 	 */
-	public function formatFileHeader(FileHeader $fileHeader) {
+	public function formatFileHeader(FileHeader $fileHeader): string {
 		list($format, $tracks, $timeDivision) = $fileHeader->getData();
 		$text = '<td><a name="file-header"></a>';
 		$text .= "MIDI file format: $format, # of tracks: $tracks, Time division: $timeDivision";
@@ -201,22 +143,11 @@ HTML;
 		return $text;
 	}
 
-	/**
-	 * @param FileHeader $fileHeader
-	 * @return string
-	 * @since 1.0
-	 *
-	 */
-	public function afterFileHeader(FileHeader $fileHeader) {
+	public function afterFileHeader(FileHeader $fileHeader): string {
 		return "\t\t\t\t\t</tbody>\n";
 	}
 
-	/**
-	 * @return string
-	 * @since 1.0
-	 *
-	 */
-	public function beforeTrack() {
+	public function beforeTrack(): string {
 		$this->currentTrack++;
 		$track = 'track' . $this->currentTrack;
 		return <<<HTML
@@ -234,31 +165,23 @@ HTML;
 	}
 
 	/**
-	 * @param TrackHeader $trackHeader
-	 * @return string
-	 * @since 1.0
 	 * @uses  TrackHeader::getData()
-	 *
 	 */
-	public function formatTrackHeader(TrackHeader $trackHeader) {
+	public function formatTrackHeader(TrackHeader $trackHeader): string {
 		list($size) = $trackHeader->getData();
 		return "<td>Track size: $size bytes</td>";
 	}
 
 	/**
-	 * @param Event $event
-	 * @return string
-	 * @since 1.0
-	 * @uses  getChunkClass()
-	 * @uses  formatOffset()
+	 * @uses  HtmlFormatter::getChunkClass()
+	 * @uses  HtmlFormatter::formatOffset()
 	 * @uses  Delta::toBinary()
 	 * @uses  Util::binaryToHex()
 	 * @uses  Event::toBinary()
 	 * @uses  Event::getLength()
 	 * @uses  Delta::getLength()
-	 *
 	 */
-	public function beforeEvent(Event $event) {
+	public function beforeEvent(Event $event): string {
 		if ($this->delta === null) {
 			return '';
 		}
@@ -287,38 +210,23 @@ HTML;
 	}
 
 	/**
-	 * @param Event $event
-	 * @return string
-	 * @since 1.0
 	 * @uses  Event::__toString()
-	 *
+	 * @uses  Delta::getData()
 	 */
-	public function formatEvent(Event $event) {
+	public function formatEvent(Event $event): string {
 		if ($this->delta === null) {
 			return '';
 		}
 
 		list($ticks) = $this->delta->getData();
-		return '<td><span class="delta">[' . $ticks . ' ticks]</span> ' . (string)$event . '</td>';
+		return '<td><span class="delta">[' . $ticks . ' ticks]</span> ' . $event . '</td>';
 	}
 
-	/**
-	 * @return string
-	 * @since 1.0
-	 *
-	 */
-	public function afterTrack() {
+	public function afterTrack(): string {
 		return "\t\t\t\t\t</tbody>\n";
 	}
 
-	/**
-	 * @param float $parseTime
-	 * @param float $totalTime
-	 * @return string
-	 * @since 1.0
-	 *
-	 */
-	public function afterFile($parseTime, $totalTime) {
+	public function afterFile(float $parseTime, float $totalTime): string {
 		if ($this->multiFile) {
 			//irrelevant for multi file mode, since each file is truncated to a certain length
 			$parseTime = '';
@@ -336,9 +244,9 @@ HTML;
 
 			<div id="footer">
 				<p>
-					Generated by <a title="$name" href="http://phpmidiparser.com/">$name</a>$parseTime on $date
+					Generated by <a title="$name" href="https://phpmidiparser.com/">$name</a>$parseTime on $date
 					<br />
-					&copy; 2009 <a title="by $author" href="http://tmont.com/">$author</a>
+					&copy; 2009 <a title="by $author" href="https://tmont.com/">$author</a>
 				</p>
 			</div>
 		</div>
@@ -347,15 +255,7 @@ HTML;
 HTML;
 	}
 
-	/**
-	 * @return HtmlPostProcessor
-	 * @since 1.0
-	 *
-	 */
-	public function getPostProcessor() {
+	public function getPostProcessor(): PostProcessor {
 		return new HtmlPostProcessor();
 	}
-
 }
-
-?>

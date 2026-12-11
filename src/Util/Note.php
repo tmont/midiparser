@@ -1,1087 +1,205 @@
 <?php
 
+/** @noinspection PhpUnused */
+
 /**
- * \Tmont\Midi\Util\Note
- *
  * @package    Midi
  * @subpackage Util
- * @copyright  � 2009 Tommy Montgomery <http://phpmidiparser.com/>
- * @since      1.0
+ * @copyright  © 2009 Tommy Montgomery
  */
 
 namespace Tmont\Midi\Util;
+
+use InvalidArgumentException;
 
 /**
  * Represents each MIDI note
  *
  * @package    Midi
  * @subpackage Util
- * @since      1.0
  */
 final class Note {
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const CX = 0;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const CSharpX = 1;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const DX = 2;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const DSharpX = 3;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const EX = 4;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const FX = 5;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const FSharpX = 6;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const GX = 7;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const GSharpX = 8;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const AX = 9;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const ASharpX = 10;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const BX = 11;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const C0 = 12;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const CSharp0 = 13;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const D0 = 14;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const DSharp0 = 15;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const E0 = 16;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const F0 = 17;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const FSharp0 = 18;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const G0 = 19;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const GSharp0 = 20;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const A0 = 21;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const ASharp0 = 22;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const B0 = 23;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const C1 = 24;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const CSharp1 = 25;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const D1 = 26;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const DSharp1 = 27;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const E1 = 28;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const F1 = 29;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const FSharp1 = 30;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const G1 = 31;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const GSharp1 = 32;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const A1 = 33;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const ASharp1 = 34;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const B1 = 35;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const C2 = 36;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const CSharp2 = 37;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const D2 = 38;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const DSharp2 = 39;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const E2 = 40;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const F2 = 41;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const FSharp2 = 42;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const G2 = 43;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const GSharp2 = 44;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const A2 = 45;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const ASharp2 = 46;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const B2 = 47;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const C3 = 48;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const CSharp3 = 49;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const D3 = 50;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const DSharp3 = 51;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const E3 = 52;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const F3 = 53;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const FSharp3 = 54;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const G3 = 55;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const GSharp3 = 56;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const A3 = 57;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const ASharp3 = 58;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const B3 = 59;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const C4 = 60;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const CSharp4 = 61;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const D4 = 62;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const DSharp4 = 63;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const E4 = 64;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const F4 = 65;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const FSharp4 = 66;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const G4 = 67;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const GSharp4 = 68;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const A4 = 69;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const ASharp4 = 70;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const B4 = 71;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const C5 = 72;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const CSharp5 = 73;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const D5 = 74;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const DSharp5 = 75;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const E5 = 76;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const F5 = 77;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const FSharp5 = 78;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const G5 = 79;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const GSharp5 = 80;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const A5 = 81;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const ASharp5 = 82;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const B5 = 83;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const C6 = 84;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const CSharp6 = 85;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const D6 = 86;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const DSharp6 = 87;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const E6 = 88;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const F6 = 89;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const FSharp6 = 90;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const G6 = 91;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const GSharp6 = 92;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const A6 = 93;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const ASharp6 = 94;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const B6 = 95;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const C7 = 96;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const CSharp7 = 97;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const D7 = 98;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const DSharp7 = 99;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const E7 = 100;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const F7 = 101;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const FSharp7 = 102;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const G7 = 103;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const GSharp7 = 104;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const A7 = 105;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const ASharp7 = 106;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const B7 = 107;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const C8 = 108;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const CSharp8 = 109;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const D8 = 110;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const DSharp8 = 111;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const E8 = 112;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const F8 = 113;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const FSharp8 = 114;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const G8 = 115;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const GSharp8 = 116;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const A8 = 117;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const ASharp8 = 118;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const B8 = 119;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const C9 = 120;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const CSharp9 = 121;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const D9 = 122;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const DSharp9 = 123;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const E9 = 124;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const F9 = 125;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const FSharp9 = 126;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const G9 = 127;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const AcousticBassDrum = 35;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const BassDrum1 = 36;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const SideStick = 37;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const AcousticSnare = 38;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const HandClap = 39;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const ElectricSnare = 40;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const LowFloorTom = 41;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const ClosedHiHat = 42;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const HighFloorTom = 43;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const PedalHiHat = 44;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const LowTom = 45;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const OpenHiHat = 46;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const LowMidTom = 47;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const HiMidTom = 48;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const CrashCymbal1 = 49;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const HighTom = 50;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const RideCymbal1 = 51;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const ChineseCymbal = 52;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const RideBell = 53;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const Tambourine = 54;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const SplashCymbal = 55;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const Cowbell = 56;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const CrashCymbal2 = 57;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const Vibraslap = 58;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const RideCymbal2 = 59;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const HiBongo = 60;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const LowBongo = 61;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const MuteHiConga = 62;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const OpenHiConga = 63;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const LowConga = 64;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const HighTimbale = 65;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const LowTimbale = 66;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const HighAgogo = 67;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const LowAgogo = 68;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const Cabasa = 69;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const Maracas = 70;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const ShortWhistle = 71;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const LongWhistle = 72;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const ShortGuiro = 73;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const LongGuiro = 74;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const Claves = 75;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const HiWoodBlock = 76;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const LowWoodBlock = 77;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const MuteCuica = 78;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const OpenCuica = 79;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const MuteTriangle = 80;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const OpenTriangle = 81;
-	/**
-	 * Describe this variable
-	 *
-	 * @var int
-	 */
-	const Shaker = 82;
+	const int CX = 0;
+	const int CSharpX = 1;
+	const int DX = 2;
+	const int DSharpX = 3;
+	const int EX = 4;
+	const int FX = 5;
+	const int FSharpX = 6;
+	const int GX = 7;
+	const int GSharpX = 8;
+	const int AX = 9;
+	const int ASharpX = 10;
+	const int BX = 11;
+	const int C0 = 12;
+	const int CSharp0 = 13;
+	const int D0 = 14;
+	const int DSharp0 = 15;
+	const int E0 = 16;
+	const int F0 = 17;
+	const int FSharp0 = 18;
+	const int G0 = 19;
+	const int GSharp0 = 20;
+	const int A0 = 21;
+	const int ASharp0 = 22;
+	const int B0 = 23;
+	const int C1 = 24;
+	const int CSharp1 = 25;
+	const int D1 = 26;
+	const int DSharp1 = 27;
+	const int E1 = 28;
+	const int F1 = 29;
+	const int FSharp1 = 30;
+	const int G1 = 31;
+	const int GSharp1 = 32;
+	const int A1 = 33;
+	const int ASharp1 = 34;
+	const int B1 = 35;
+	const int C2 = 36;
+	const int CSharp2 = 37;
+	const int D2 = 38;
+	const int DSharp2 = 39;
+	const int E2 = 40;
+	const int F2 = 41;
+	const int FSharp2 = 42;
+	const int G2 = 43;
+	const int GSharp2 = 44;
+	const int A2 = 45;
+	const int ASharp2 = 46;
+	const int B2 = 47;
+	const int C3 = 48;
+	const int CSharp3 = 49;
+	const int D3 = 50;
+	const int DSharp3 = 51;
+	const int E3 = 52;
+	const int F3 = 53;
+	const int FSharp3 = 54;
+	const int G3 = 55;
+	const int GSharp3 = 56;
+	const int A3 = 57;
+	const int ASharp3 = 58;
+	const int B3 = 59;
+	const int C4 = 60;
+	const int CSharp4 = 61;
+	const int D4 = 62;
+	const int DSharp4 = 63;
+	const int E4 = 64;
+	const int F4 = 65;
+	const int FSharp4 = 66;
+	const int G4 = 67;
+	const int GSharp4 = 68;
+	const int A4 = 69;
+	const int ASharp4 = 70;
+	const int B4 = 71;
+	const int C5 = 72;
+	const int CSharp5 = 73;
+	const int D5 = 74;
+	const int DSharp5 = 75;
+	const int E5 = 76;
+	const int F5 = 77;
+	const int FSharp5 = 78;
+	const int G5 = 79;
+	const int GSharp5 = 80;
+	const int A5 = 81;
+	const int ASharp5 = 82;
+	const int B5 = 83;
+	const int C6 = 84;
+	const int CSharp6 = 85;
+	const int D6 = 86;
+	const int DSharp6 = 87;
+	const int E6 = 88;
+	const int F6 = 89;
+	const int FSharp6 = 90;
+	const int G6 = 91;
+	const int GSharp6 = 92;
+	const int A6 = 93;
+	const int ASharp6 = 94;
+	const int B6 = 95;
+	const int C7 = 96;
+	const int CSharp7 = 97;
+	const int D7 = 98;
+	const int DSharp7 = 99;
+	const int E7 = 100;
+	const int F7 = 101;
+	const int FSharp7 = 102;
+	const int G7 = 103;
+	const int GSharp7 = 104;
+	const int A7 = 105;
+	const int ASharp7 = 106;
+	const int B7 = 107;
+	const int C8 = 108;
+	const int CSharp8 = 109;
+	const int D8 = 110;
+	const int DSharp8 = 111;
+	const int E8 = 112;
+	const int F8 = 113;
+	const int FSharp8 = 114;
+	const int G8 = 115;
+	const int GSharp8 = 116;
+	const int A8 = 117;
+	const int ASharp8 = 118;
+	const int B8 = 119;
+	const int C9 = 120;
+	const int CSharp9 = 121;
+	const int D9 = 122;
+	const int DSharp9 = 123;
+	const int E9 = 124;
+	const int F9 = 125;
+	const int FSharp9 = 126;
+	const int G9 = 127;
+	const int AcousticBassDrum = 35;
+	const int BassDrum1 = 36;
+	const int SideStick = 37;
+	const int AcousticSnare = 38;
+	const int HandClap = 39;
+	const int ElectricSnare = 40;
+	const int LowFloorTom = 41;
+	const int ClosedHiHat = 42;
+	const int HighFloorTom = 43;
+	const int PedalHiHat = 44;
+	const int LowTom = 45;
+	const int OpenHiHat = 46;
+	const int LowMidTom = 47;
+	const int HiMidTom = 48;
+	const int CrashCymbal1 = 49;
+	const int HighTom = 50;
+	const int RideCymbal1 = 51;
+	const int ChineseCymbal = 52;
+	const int RideBell = 53;
+	const int Tambourine = 54;
+	const int SplashCymbal = 55;
+	const int Cowbell = 56;
+	const int CrashCymbal2 = 57;
+	const int Vibraslap = 58;
+	const int RideCymbal2 = 59;
+	const int HiBongo = 60;
+	const int LowBongo = 61;
+	const int MuteHiConga = 62;
+	const int OpenHiConga = 63;
+	const int LowConga = 64;
+	const int HighTimbale = 65;
+	const int LowTimbale = 66;
+	const int HighAgogo = 67;
+	const int LowAgogo = 68;
+	const int Cabasa = 69;
+	const int Maracas = 70;
+	const int ShortWhistle = 71;
+	const int LongWhistle = 72;
+	const int ShortGuiro = 73;
+	const int LongGuiro = 74;
+	const int Claves = 75;
+	const int HiWoodBlock = 76;
+	const int LowWoodBlock = 77;
+	const int MuteCuica = 78;
+	const int OpenCuica = 79;
+	const int MuteTriangle = 80;
+	const int OpenTriangle = 81;
+	const int Shaker = 82;
 
 	/**
 	 * Maps note constants to their name
-	 *
-	 * @var array
 	 */
-	private static $noteMap = array(
+	private static array $noteMap = array(
 		0 => 'CX',
 		1 => 'C#X',
 		2 => 'DX',
@@ -1209,15 +327,13 @@ final class Note {
 		124 => 'E9',
 		125 => 'F9',
 		126 => 'F#9',
-		127 => 'G9'
+		127 => 'G9',
 	);
 
 	/**
 	 * Maps drum constants to their name
-	 *
-	 * @var array
 	 */
-	public static $drumNoteMap = array(
+	public static array $drumNoteMap = array(
 		35 => 'AcousticBassDrum',
 		36 => 'BassDrum1',
 		37 => 'SideStick',
@@ -1265,21 +381,17 @@ final class Note {
 		79 => 'OpenCuica',
 		80 => 'MuteTriangle',
 		81 => 'OpenTriangle',
-		82 => 'Shaker'
+		82 => 'Shaker',
 	);
 
 	/**
 	 * Gets the friendly name of the drum note
 	 *
-	 * @param int $note One of the {@link Note} constants
-	 * @return string
-	 * @throws InvalidArgumentException
-	 * @since 1.0
-	 *
+	 * @param int $note One of the Note constants
 	 */
-	public static function getDrumNoteName($note) {
+	public static function getDrumNoteName(int $note): string {
 		if (!isset(self::$drumNoteMap[$note])) {
-			throw new \InvalidArgumentException('Invalid note name, use one of the \Tmont\Midi\Util\Note constants');
+			throw new InvalidArgumentException('Invalid note name, use one of the \Tmont\Midi\Util\Note constants');
 		}
 
 		return self::$drumNoteMap[$note];
@@ -1288,20 +400,14 @@ final class Note {
 	/**
 	 * Gets the friendly name of the MIDI note
 	 *
-	 * @param int $note One of the {@link Note} constants
-	 * @return string
+	 * @param int $note One of the Note constants
 	 * @throws InvalidArgumentException
-	 * @since 1.0
-	 *
 	 */
-	public static function getNoteName($note) {
+	public static function getNoteName(int $note): string {
 		if (!isset(self::$noteMap[$note])) {
-			throw new \InvalidArgumentException('Invalid note name, use one of the \Tmont\Midi\Util\Note constants');
+			throw new InvalidArgumentException('Invalid note name, use one of the \Tmont\Midi\Util\Note constants');
 		}
 
 		return self::$noteMap[$note];
 	}
-
 }
-
-?>

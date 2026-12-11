@@ -1,15 +1,15 @@
 <?php
 
 /**
- * \Tmont\Midi\Util\Timer
- *
  * @package    Midi
  * @subpackage Util
- * @copyright  � 2009 Tommy Montgomery <http://phpmidiparser.com/>
- * @since      1.0
+ * @copyright  © 2009 Tommy Montgomery
  */
 
 namespace Tmont\Midi\Util;
+
+use DomainException;
+use RuntimeException;
 
 /**
  * Class for calculating human-usable musical time divisions
@@ -17,53 +17,33 @@ namespace Tmont\Midi\Util;
  *
  * @package    Midi
  * @subpackage Util
- * @since      1.0
  */
 class Timer {
 
 	/**
 	 * The number of ticks per quarter note
-	 *
-	 * @var int
 	 */
-	protected $timeDivision;
+	protected int $timeDivision;
 
 	/**
 	 * Storage for triplet division calculations
-	 *
-	 * @var array
 	 */
-	protected $triplets;
+	protected array $triplets;
 
 	/**
-	 * Constructor
-	 *
 	 * @param int $timeDivision The number of ticks per quarter note
-	 * @throws InvalidArgumentException
 	 * @throws DomainException
-	 * @since 1.0
-	 *
 	 */
-	public function __construct($timeDivision) {
-		if (!is_int($timeDivision)) {
-			throw new \InvalidArgumentException('1st argument must be an integer');
-		}
+	public function __construct(int $timeDivision) {
 		if ($timeDivision < 1) {
-			throw new \DomainException('Time division must be greater than zero');
+			throw new DomainException('Time division must be greater than zero');
 		}
 
 		$this->timeDivision = $timeDivision;
 		$this->triplets = array();
 	}
 
-	/**
-	 * Gets the time division
-	 *
-	 * @return int
-	 * @since 1.0
-	 *
-	 */
-	public final function getTimeDivision() {
+	public final function getTimeDivision(): int {
 		return $this->timeDivision;
 	}
 
@@ -71,121 +51,88 @@ class Timer {
 	 * Gets the number of ticks needed for the specified
 	 * note division
 	 *
-	 * @param int $division The note division
-	 * @return int
-	 * @since 1.0
-	 *
+	 * @param float $division The note division
 	 */
-	protected function getTicksForNoteDivision($division) {
+	protected function getTicksForNoteDivision(float $division): int {
 		return (int)floor($this->timeDivision / $division);
 	}
 
 	/**
 	 * Gets the number of ticks needed for a 64th note
 	 *
-	 * @return int
-	 * @uses  getTicksForNoteDivision()
-	 *
-	 * @since 1.0
+	 * @uses  Timer::getTicksForNoteDivision()
 	 */
-	public final function sixtyFourthNote() {
+	public final function sixtyFourthNote(): int {
 		return $this->getTicksForNoteDivision(16);
 	}
 
 	/**
 	 * Gets the number of ticks needed for a 32nd note
 	 *
-	 * @return int
-	 * @uses  getTicksForNoteDivision()
-	 *
-	 * @since 1.0
+	 * @uses  Timer::getTicksForNoteDivision()
 	 */
-	public final function thirtySecondNote() {
+	public final function thirtySecondNote(): int {
 		return $this->getTicksForNoteDivision(8);
 	}
 
 	/**
 	 * Gets the number of ticks needed for a sixteenth note
 	 *
-	 * @return int
-	 * @uses  getTicksForNoteDivision()
-	 *
-	 * @since 1.0
+	 * @uses  Timer::getTicksForNoteDivision()
 	 */
-	public final function sixteenthNote() {
+	public final function sixteenthNote(): int {
 		return $this->getTicksForNoteDivision(4);
 	}
 
 	/**
 	 * Gets the number of ticks needed for an eighth note
 	 *
-	 * @return int
-	 * @uses  getTicksForNoteDivision()
-	 *
-	 * @since 1.0
+	 * @uses  Timer::getTicksForNoteDivision()
 	 */
-	public final function eighthNote() {
+	public final function eighthNote(): int {
 		return $this->getTicksForNoteDivision(2);
 	}
 
 	/**
 	 * Gets the number of ticks needed for a quarter note
 	 *
-	 * @return int
-	 * @uses  getTicksForNoteDivision()
-	 *
-	 * @since 1.0
+	 * @uses  Timer::getTicksForNoteDivision()
 	 */
-	public final function quarterNote() {
+	public final function quarterNote(): int {
 		return $this->getTicksForNoteDivision(1);
 	}
 
 	/**
 	 * Gets the number of ticks needed for a half note
 	 *
-	 * @return int
-	 * @uses  getTicksForNoteDivision()
-	 *
-	 * @since 1.0
+	 * @uses  Timer::getTicksForNoteDivision()
 	 */
-	public final function halfNote() {
+	public final function halfNote(): int {
 		return $this->getTicksForNoteDivision(.5);
 	}
 
 	/**
 	 * Gets the number of ticks needed for a whole note
 	 *
-	 * @return int
-	 * @uses  getTicksForNoteDivision()
-	 *
-	 * @since 1.0
+	 * @uses  Timer::getTicksForNoteDivision()
 	 */
-	public final function wholeNote() {
+	public final function wholeNote(): int {
 		return $this->getTicksForNoteDivision(.25);
 	}
 
 	/**
 	 * Dot-izes the number of ticks
-	 *
-	 * @param int $ticks
-	 * @return int
-	 * @since 1.0
-	 *
 	 */
-	public function dot($ticks) {
+	public function dot(int $ticks): int {
 		return (int)floor($ticks * 1.5);
 	}
 
 	/**
 	 * Triplet-izes the number of ticks
 	 *
-	 * @param int $ticks
-	 * @return int
-	 * @since 1.0
-	 * @uses  resolveTriplet()
-	 *
+	 * @uses  Timer::resolveTriplet()
 	 */
-	public function triplet($ticks) {
+	public function triplet(int $ticks): int {
 		$tripletTicks = (int)floor($ticks / 3);
 		if (isset($this->triplets[$ticks])) {
 			if ($this->triplets[$ticks] === $tripletTicks * 2) {
@@ -213,19 +160,15 @@ class Timer {
 	 * e.g. 33, 33 and 34 for a total tick count of 100.
 	 *
 	 * This function should not be used directly unless you're
-	 * trying to calculate a triplet rest. Use {@link triplet()}
+	 * trying to calculate a triplet rest. Use triplet()
 	 * for actual triplets of notes.
 	 *
-	 * @param int $ticks
-	 * @return int
 	 * @throws RuntimeException if the triplet division has not been registered
-	 * @uses  resolveTriplet()
-	 *
-	 * @since 1.0
+	 * @uses  Timer::resolveTriplet()
 	 */
-	public function resolveTriplet($ticks) {
+	public function resolveTriplet(int $ticks): int {
 		if (!isset($this->triplets[$ticks])) {
-			throw new \RuntimeException('This triplet division has not been registered');
+			throw new RuntimeException('This triplet division has not been registered');
 		}
 
 		$resolvedTicks = $ticks - $this->triplets[$ticks];
@@ -235,28 +178,15 @@ class Timer {
 
 	/**
 	 * Stoccato-izes the number of ticks
-	 *
-	 * @param int $ticks
-	 * @return int
-	 * @since 1.0
-	 *
 	 */
-	public function stoccato($ticks) {
+	public function stoccato(int $ticks): int {
 		return (int)floor($ticks * .75);
 	}
 
 	/**
 	 * un-Stoccato-izes the number of ticks
-	 *
-	 * @param int $ticks
-	 * @return int
-	 * @since 1.0
-	 *
 	 */
-	public function unstoccato($ticks) {
+	public function unstoccato(int $ticks): int {
 		return $ticks - $this->stoccato($ticks);
 	}
-
 }
-
-?>

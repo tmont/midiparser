@@ -1,795 +1,537 @@
 <?php
 
 /**
- * \Tmont\Midi\Util\Instrument
- *
  * @package    Midi
  * @subpackage Util
- * @copyright  � 2009 Tommy Montgomery <http://phpmidiparser.com/>
- * @since      1.0
+ * @copyright  © 2009 Tommy Montgomery
  */
 
 namespace Tmont\Midi\Util;
+
+use InvalidArgumentException;
 
 /**
  * Enumeration representing each of the 128 MIDI instruments
  *
  * @package    Midi
  * @subpackage Util
- * @copyright  � 2009 Tommy Montgomery <http://phpmidiparser.com/>
- * @since      1.0
+ * @copyright  © 2009 Tommy Montgomery
  */
 final class Instrument {
 	/**
 	 * Concert Grand (MIDI instrument 0)
-	 *
-	 * @var int
 	 */
-	const ConcertGrand = 0;
+	const int ConcertGrand = 0;
 	/**
 	 * Piano (MIDI instrument 1)
-	 *
-	 * @var int
 	 */
-	const Piano = 1;
+	const int Piano = 1;
 	/**
 	 * Electric Piano (MIDI instrument 2)
-	 *
-	 * @var int
 	 */
-	const ElectricPiano = 2;
+	const int ElectricPiano = 2;
 	/**
 	 * Honky Tonk (MIDI instrument 3)
-	 *
-	 * @var int
 	 */
-	const HonkyTonk = 3;
+	const int HonkyTonk = 3;
 	/**
 	 * Fender Rhodes Electric Piano (MIDI instrument 4)
-	 *
-	 * @var int
 	 */
-	const FenderRhodesElectricPiano = 4;
+	const int FenderRhodesElectricPiano = 4;
 	/**
 	 * Piano with Chorus (MIDI instrument 5)
-	 *
-	 * @var int
 	 */
-	const PianoWithChorus = 5;
+	const int PianoWithChorus = 5;
 	/**
 	 * Harpsichord (MIDI instrument 6)
-	 *
-	 * @var int
 	 */
-	const Harpsichord = 6;
+	const int Harpsichord = 6;
 	/**
 	 * Hohner Clavinet D6 (MIDI instrument 7)
-	 *
-	 * @var int
 	 */
-	const HohnerClavinetD6 = 7;
+	const int HohnerClavinetD6 = 7;
 	/**
 	 * Celesta (MIDI instrument 8)
-	 *
-	 * @var int
 	 */
-	const Celesta = 8;
+	const int Celesta = 8;
 	/**
 	 * Glockenspiel (MIDI instrument 9)
-	 *
-	 * @var int
 	 */
-	const Glockenspiel = 9;
+	const int Glockenspiel = 9;
 	/**
 	 * Music Box (MIDI instrument 10)
-	 *
-	 * @var int
 	 */
-	const MusicBox = 10;
+	const int MusicBox = 10;
 	/**
 	 * Vibraphone (MIDI instrument 11)
-	 *
-	 * @var int
 	 */
-	const Vibraphone = 11;
+	const int Vibraphone = 11;
 	/**
 	 * Marimba (MIDI instrument 12)
-	 *
-	 * @var int
 	 */
-	const Marimba = 12;
+	const int Marimba = 12;
 	/**
 	 * Xylophone (MIDI instrument 13)
-	 *
-	 * @var int
 	 */
-	const Xylophone = 13;
+	const int Xylophone = 13;
 	/**
 	 * Tubular Bells (MIDI instrument 14)
-	 *
-	 * @var int
 	 */
-	const TubularBells = 14;
+	const int TubularBells = 14;
 	/**
 	 * Dulcimer (MIDI instrument 15)
-	 *
-	 * @var int
 	 */
-	const Dulcimer = 15;
+	const int Dulcimer = 15;
 	/**
 	 * Hammond Organ (MIDI instrument 16)
-	 *
-	 * @var int
 	 */
-	const HammondOrgan = 16;
+	const int HammondOrgan = 16;
 	/**
 	 * Percussive Organ (MIDI instrument 17)
-	 *
-	 * @var int
 	 */
-	const PercussiveOrgan = 17;
+	const int PercussiveOrgan = 17;
 	/**
 	 * Rock Organ (MIDI instrument 18)
-	 *
-	 * @var int
 	 */
-	const RockOrgan = 18;
+	const int RockOrgan = 18;
 	/**
 	 * Church Organ (MIDI instrument 19)
-	 *
-	 * @var int
 	 */
-	const ChurchOrgan = 19;
+	const int ChurchOrgan = 19;
 	/**
 	 * Reed Organ (MIDI instrument 20)
-	 *
-	 * @var int
 	 */
-	const ReedOrgan = 20;
+	const int ReedOrgan = 20;
 	/**
 	 * Accordion (MIDI instrument 21)
-	 *
-	 * @var int
 	 */
-	const Accordion = 21;
+	const int Accordion = 21;
 	/**
 	 * Harmonica (MIDI instrument 22)
-	 *
-	 * @var int
 	 */
-	const Harmonica = 22;
+	const int Harmonica = 22;
 	/**
 	 * Tango Accordion (MIDI instrument 23)
-	 *
-	 * @var int
 	 */
-	const TangoAccordion = 23;
+	const int TangoAccordion = 23;
 	/**
 	 * Acoustic Guitar (nylon) (MIDI instrument 24)
-	 *
-	 * @var int
 	 */
-	const AcousticGuitarNylon = 24;
+	const int AcousticGuitarNylon = 24;
 	/**
 	 * Acoustic Guitar (steel) (MIDI instrument 25)
-	 *
-	 * @var int
 	 */
-	const AcousticGuitarSteel = 25;
+	const int AcousticGuitarSteel = 25;
 	/**
 	 * Electric Guitar (jazz) (MIDI instrument 26)
-	 *
-	 * @var int
 	 */
-	const ElectricGuitarJazz = 26;
+	const int ElectricGuitarJazz = 26;
 	/**
 	 * Electric Guitar (clean) (MIDI instrument 27)
-	 *
-	 * @var int
 	 */
-	const ElectricGuitarClean = 27;
+	const int ElectricGuitarClean = 27;
 	/**
 	 * Electric Guitar (muted) (MIDI instrument 28)
-	 *
-	 * @var int
 	 */
-	const ElectricGuitarMuted = 28;
+	const int ElectricGuitarMuted = 28;
 	/**
 	 * Electric Guitar (overdriven) (MIDI instrument 29)
-	 *
-	 * @var int
 	 */
-	const ElectricGuitarOverdriven = 29;
+	const int ElectricGuitarOverdriven = 29;
 	/**
 	 * Electric Guitar (distorted) (MIDI instrument 30)
-	 *
-	 * @var int
 	 */
-	const ElectricGuitarDistorted = 30;
+	const int ElectricGuitarDistorted = 30;
 	/**
 	 * Guitar Harmonics (MIDI instrument 31)
-	 *
-	 * @var int
 	 */
-	const GuitarHarmonics = 31;
+	const int GuitarHarmonics = 31;
 	/**
 	 * Double Bass (finger) (MIDI instrument 32)
-	 *
-	 * @var int
 	 */
-	const DoubleBassFinger = 32;
+	const int DoubleBassFinger = 32;
 	/**
 	 * Electric Bass (finger) (MIDI instrument 33)
-	 *
-	 * @var int
 	 */
-	const ElectricBassFinger = 33;
+	const int ElectricBassFinger = 33;
 	/**
 	 * Electric Bass (plectrum) (MIDI instrument 34)
-	 *
-	 * @var int
 	 */
-	const ElectricBassPlectrum = 34;
+	const int ElectricBassPlectrum = 34;
 	/**
 	 * Fretless Bass (MIDI instrument 35)
-	 *
-	 * @var int
 	 */
-	const FretlessBass = 35;
+	const int FretlessBass = 35;
 	/**
 	 * Slap Bass 1 (MIDI instrument 36)
-	 *
-	 * @var int
 	 */
-	const SlapBass1 = 36;
+	const int SlapBass1 = 36;
 	/**
 	 * Slap Bass 2 (MIDI instrument 37)
-	 *
-	 * @var int
 	 */
-	const SlapBass2 = 37;
+	const int SlapBass2 = 37;
 	/**
 	 * Synthesizer Bass 1 (MIDI instrument 38)
-	 *
-	 * @var int
 	 */
-	const SynthesizerBass1 = 38;
+	const int SynthesizerBass1 = 38;
 	/**
 	 * Synthesizer Bass 2 (MIDI instrument 39)
-	 *
-	 * @var int
 	 */
-	const SynthesizerBass2 = 39;
+	const int SynthesizerBass2 = 39;
 	/**
 	 * Violin (MIDI instrument 40)
-	 *
-	 * @var int
 	 */
-	const Violin = 40;
+	const int Violin = 40;
 	/**
 	 * Viola (MIDI instrument 41)
-	 *
-	 * @var int
 	 */
-	const Viola = 41;
+	const int Viola = 41;
 	/**
 	 * Cello (MIDI instrument 42)
-	 *
-	 * @var int
 	 */
-	const Cello = 42;
+	const int Cello = 42;
 	/**
 	 * Double Bass (bowed) (MIDI instrument 43)
-	 *
-	 * @var int
 	 */
-	const DoubleBassBowed = 43;
+	const int DoubleBassBowed = 43;
 	/**
 	 * Violin (tremolo) (MIDI instrument 44)
-	 *
-	 * @var int
 	 */
-	const ViolinTremolo = 44;
+	const int ViolinTremolo = 44;
 	/**
 	 * Violin (pizzicato) (MIDI instrument 45)
-	 *
-	 * @var int
 	 */
-	const ViolinPizzicato = 45;
+	const int ViolinPizzicato = 45;
 	/**
 	 * Orchestra Harp (MIDI instrument 46)
-	 *
-	 * @var int
 	 */
-	const OrchestraHarp = 46;
+	const int OrchestraHarp = 46;
 	/**
 	 * Drum (MIDI instrument 47)
-	 *
-	 * @var int
 	 */
-	const Drum = 47;
+	const int Drum = 47;
 	/**
 	 * String Ensemble 1 (MIDI instrument 48)
-	 *
-	 * @var int
 	 */
-	const StringEnsemble1 = 48;
+	const int StringEnsemble1 = 48;
 	/**
 	 * String Ensemble 2 (MIDI instrument 49)
-	 *
-	 * @var int
 	 */
-	const StringEnsemble2 = 49;
+	const int StringEnsemble2 = 49;
 	/**
 	 * Synthesizer Strings 1 (MIDI instrument 50)
-	 *
-	 * @var int
 	 */
-	const SynthesizerStrings1 = 50;
+	const int SynthesizerStrings1 = 50;
 	/**
 	 * Synthesizer Strings 2 (MIDI instrument 51)
-	 *
-	 * @var int
 	 */
-	const SynthesizerStrings2 = 51;
+	const int SynthesizerStrings2 = 51;
 	/**
 	 * Choir Aahs (MIDI instrument 52)
-	 *
-	 * @var int
 	 */
-	const ChoirAahs = 52;
+	const int ChoirAahs = 52;
 	/**
 	 * Choir Oohs (MIDI instrument 53)
-	 *
-	 * @var int
 	 */
-	const ChoirOohs = 53;
+	const int ChoirOohs = 53;
 	/**
 	 * Synthesizer Voice (MIDI instrument 54)
-	 *
-	 * @var int
 	 */
-	const SynthesizerVoice = 54;
+	const int SynthesizerVoice = 54;
 	/**
 	 * Orchestra Complete (MIDI instrument 55)
-	 *
-	 * @var int
 	 */
-	const OrchestraComplete = 55;
+	const int OrchestraComplete = 55;
 	/**
 	 * Trumpet (MIDI instrument 56)
-	 *
-	 * @var int
 	 */
-	const Trumpet = 56;
+	const int Trumpet = 56;
 	/**
 	 * Trombone (MIDI instrument 57)
-	 *
-	 * @var int
 	 */
-	const Trombone = 57;
+	const int Trombone = 57;
 	/**
 	 * Tuba (MIDI instrument 58)
-	 *
-	 * @var int
 	 */
-	const Tuba = 58;
+	const int Tuba = 58;
 	/**
 	 * Muted Trumpet (MIDI instrument 59)
-	 *
-	 * @var int
 	 */
-	const MutedTrumpet = 59;
+	const int MutedTrumpet = 59;
 	/**
 	 * Horn (MIDI instrument 60)
-	 *
-	 * @var int
 	 */
-	const Horn = 60;
+	const int Horn = 60;
 	/**
 	 * Brass Section (MIDI instrument 61)
-	 *
-	 * @var int
 	 */
-	const BrassSection = 61;
+	const int BrassSection = 61;
 	/**
 	 * Synthesizer Brass 1 (MIDI instrument 62)
-	 *
-	 * @var int
 	 */
-	const SynthesizerBrass1 = 62;
+	const int SynthesizerBrass1 = 62;
 	/**
 	 * Synthesizer Brass 2 (MIDI instrument 63)
-	 *
-	 * @var int
 	 */
-	const SynthesizerBrass2 = 63;
+	const int SynthesizerBrass2 = 63;
 	/**
 	 * Soprano Saxophone (MIDI instrument 64)
-	 *
-	 * @var int
 	 */
-	const SopranoSaxophone = 64;
+	const int SopranoSaxophone = 64;
 	/**
 	 * Alto Saxophone (MIDI instrument 65)
-	 *
-	 * @var int
 	 */
-	const AltoSaxophone = 65;
+	const int AltoSaxophone = 65;
 	/**
 	 * Tenor Saxophone (MIDI instrument 66)
-	 *
-	 * @var int
 	 */
-	const TenorSaxophone = 66;
+	const int TenorSaxophone = 66;
 	/**
 	 * Baritone Saxophone (MIDI instrument 67)
-	 *
-	 * @var int
 	 */
-	const BaritoneSaxophone = 67;
+	const int BaritoneSaxophone = 67;
 	/**
 	 * Oboe (MIDI instrument 68)
-	 *
-	 * @var int
 	 */
-	const Oboe = 68;
+	const int Oboe = 68;
 	/**
 	 * English Horn (MIDI instrument 69)
-	 *
-	 * @var int
 	 */
-	const EnglishHorn = 69;
+	const int EnglishHorn = 69;
 	/**
 	 * Bassoon (MIDI instrument 70)
-	 *
-	 * @var int
 	 */
-	const Bassoon = 70;
+	const int Bassoon = 70;
 	/**
 	 * Clarinet (MIDI instrument 71)
-	 *
-	 * @var int
 	 */
-	const Clarinet = 71;
+	const int Clarinet = 71;
 	/**
 	 * Piccolo Flute (MIDI instrument 72)
-	 *
-	 * @var int
 	 */
-	const PiccoloFlute = 72;
+	const int PiccoloFlute = 72;
 	/**
 	 * Flute (MIDI instrument 73)
-	 *
-	 * @var int
 	 */
-	const Flute = 73;
+	const int Flute = 73;
 	/**
 	 * Recorder (MIDI instrument 74)
-	 *
-	 * @var int
 	 */
-	const Recorder = 74;
+	const int Recorder = 74;
 	/**
 	 * Pan Pipes (MIDI instrument 75)
-	 *
-	 * @var int
 	 */
-	const PanPipes = 75;
+	const int PanPipes = 75;
 	/**
 	 * Bottle Blow (MIDI instrument 76)
-	 *
-	 * @var int
 	 */
-	const BottleBlow = 76;
+	const int BottleBlow = 76;
 	/**
 	 * Shakuhachi (MIDI instrument 77)
-	 *
-	 * @var int
 	 */
-	const Shakuhachi = 77;
+	const int Shakuhachi = 77;
 	/**
 	 * Whistle (MIDI instrument 78)
-	 *
-	 * @var int
 	 */
-	const Whistle = 78;
+	const int Whistle = 78;
 	/**
 	 * Ocarina (MIDI instrument 79)
-	 *
-	 * @var int
 	 */
-	const Ocarina = 79;
+	const int Ocarina = 79;
 	/**
 	 * Square (synth) (MIDI instrument 80)
-	 *
-	 * @var int
 	 */
-	const SquareSynth = 80;
+	const int SquareSynth = 80;
 	/**
 	 * Saw Tooth (synth) (MIDI instrument 81)
-	 *
-	 * @var int
 	 */
-	const SawToothSynth = 81;
+	const int SawToothSynth = 81;
 	/**
 	 * Caliope (synth) (MIDI instrument 82)
-	 *
-	 * @var int
 	 */
-	const CaliopeSynth = 82;
+	const int CaliopeSynth = 82;
 	/**
 	 * Chiff (synth) (MIDI instrument 83)
-	 *
-	 * @var int
 	 */
-	const ChiffSynth = 83;
+	const int ChiffSynth = 83;
 	/**
 	 * Charang (synth) (MIDI instrument 84)
-	 *
-	 * @var int
 	 */
-	const CharangSynth = 84;
+	const int CharangSynth = 84;
 	/**
 	 * Voice (synth) (MIDI instrument 85)
-	 *
-	 * @var int
 	 */
-	const VoiceSynth = 85;
+	const int VoiceSynth = 85;
 	/**
 	 * Fifth (synth) (MIDI instrument 86)
-	 *
-	 * @var int
 	 */
-	const FifthSynth = 86;
+	const int FifthSynth = 86;
 	/**
 	 * Brass+Lead (synth) (MIDI instrument 87)
-	 *
-	 * @var int
 	 */
-	const BrassLeadSynth = 87;
+	const int BrassLeadSynth = 87;
 	/**
 	 * New Age (synth pad) (MIDI instrument 88)
-	 *
-	 * @var int
 	 */
-	const NewAgeSynthPad = 88;
+	const int NewAgeSynthPad = 88;
 	/**
 	 * Warm (synth pad) (MIDI instrument 89)
-	 *
-	 * @var int
 	 */
-	const WarmSynthPad = 89;
+	const int WarmSynthPad = 89;
 	/**
 	 * Polysynth (synth pad) (MIDI instrument 90)
-	 *
-	 * @var int
 	 */
-	const PolysynthSynthPad = 90;
+	const int PolysynthSynthPad = 90;
 	/**
 	 * Choir (synth pad) (MIDI instrument 91)
-	 *
-	 * @var int
 	 */
-	const ChoirSynthPad = 91;
+	const int ChoirSynthPad = 91;
 	/**
 	 * Bowed (synth pad) (MIDI instrument 92)
-	 *
-	 * @var int
 	 */
-	const BowedSynthPad = 92;
+	const int BowedSynthPad = 92;
 	/**
 	 * Metallic (synth pad) (MIDI instrument 93)
-	 *
-	 * @var int
 	 */
-	const MetallicSynthPad = 93;
+	const int MetallicSynthPad = 93;
 	/**
 	 * Halo (synth pad) (MIDI instrument 94)
-	 *
-	 * @var int
 	 */
-	const HaloSynthPad = 94;
+	const int HaloSynthPad = 94;
 	/**
 	 * Sweep (synth pad) (MIDI instrument 95)
-	 *
-	 * @var int
 	 */
-	const SweepSynthPad = 95;
+	const int SweepSynthPad = 95;
 	/**
 	 * Rain (synth effect) (MIDI instrument 96)
-	 *
-	 * @var int
 	 */
-	const RainSynthEffect = 96;
+	const int RainSynthEffect = 96;
 	/**
 	 * Soundtrack (synth effect) (MIDI instrument 97)
-	 *
-	 * @var int
 	 */
-	const SoundtrackSynthEffect = 97;
+	const int SoundtrackSynthEffect = 97;
 	/**
 	 * Crystal (synth effect) (MIDI instrument 98)
-	 *
-	 * @var int
 	 */
-	const CrystalSynthEffect = 98;
+	const int CrystalSynthEffect = 98;
 	/**
 	 * Atmosphere (synth effect) (MIDI instrument 99)
-	 *
-	 * @var int
 	 */
-	const AtmosphereSynthEffect = 99;
+	const int AtmosphereSynthEffect = 99;
 	/**
 	 * Brightness (synth effect) (MIDI instrument 100)
-	 *
-	 * @var int
 	 */
-	const BrightnessSynthEffect = 100;
+	const int BrightnessSynthEffect = 100;
 	/**
 	 * Goblins (synth effect) (MIDI instrument 101)
-	 *
-	 * @var int
 	 */
-	const GoblinsSynthEffect = 101;
+	const int GoblinsSynthEffect = 101;
 	/**
 	 * Echoes (synth effect) (MIDI instrument 102)
-	 *
-	 * @var int
 	 */
-	const EchoesSynthEffect = 102;
+	const int EchoesSynthEffect = 102;
 	/**
 	 * Sci Fi (synth effect) (MIDI instrument 103)
-	 *
-	 * @var int
 	 */
-	const SciFiSynthEffect = 103;
+	const int SciFiSynthEffect = 103;
 	/**
 	 * Sitar (MIDI instrument 104)
-	 *
-	 * @var int
 	 */
-	const Sitar = 104;
+	const int Sitar = 104;
 	/**
 	 * Banjo (MIDI instrument 105)
-	 *
-	 * @var int
 	 */
-	const Banjo = 105;
+	const int Banjo = 105;
 	/**
 	 * Shamisen (MIDI instrument 106)
-	 *
-	 * @var int
 	 */
-	const Shamisen = 106;
+	const int Shamisen = 106;
 	/**
 	 * Koto (MIDI instrument 107)
-	 *
-	 * @var int
 	 */
-	const Koto = 107;
+	const int Koto = 107;
 	/**
 	 * Kalimba (MIDI instrument 108)
-	 *
-	 * @var int
 	 */
-	const Kalimba = 108;
+	const int Kalimba = 108;
 	/**
 	 * Bagpipe (MIDI instrument 109)
-	 *
-	 * @var int
 	 */
-	const Bagpipe = 109;
+	const int Bagpipe = 109;
 	/**
 	 * Fiddle (MIDI instrument 110)
-	 *
-	 * @var int
 	 */
-	const Fiddle = 110;
+	const int Fiddle = 110;
 	/**
 	 * Shanai (MIDI instrument 111)
-	 *
-	 * @var int
 	 */
-	const Shanai = 111;
+	const int Shanai = 111;
 	/**
 	 * Tinkle Bell (MIDI instrument 112)
-	 *
-	 * @var int
 	 */
-	const TinkleBell = 112;
+	const int TinkleBell = 112;
 	/**
 	 * Agogo (MIDI instrument 113)
-	 *
-	 * @var int
 	 */
-	const Agogo = 113;
+	const int Agogo = 113;
 	/**
 	 * Steel Drum (MIDI instrument 114)
-	 *
-	 * @var int
 	 */
-	const SteelDrum = 114;
+	const int SteelDrum = 114;
 	/**
 	 * Woodblock (MIDI instrument 115)
-	 *
-	 * @var int
 	 */
-	const Woodblock = 115;
+	const int Woodblock = 115;
 	/**
 	 * Taiko-drum (MIDI instrument 116)
-	 *
-	 * @var int
 	 */
-	const Taikodrum = 116;
+	const int Taikodrum = 116;
 	/**
 	 * Melodic Tom (MIDI instrument 117)
-	 *
-	 * @var int
 	 */
-	const MelodicTom = 117;
+	const int MelodicTom = 117;
 	/**
 	 * Synthesized Drum (MIDI instrument 118)
-	 *
-	 * @var int
 	 */
-	const SynthesizedDrum = 118;
+	const int SynthesizedDrum = 118;
 	/**
 	 * Cymbal Hi-Hat (MIDI instrument 119)
-	 *
-	 * @var int
 	 */
-	const CymbalHiHat = 119;
+	const int CymbalHiHat = 119;
 	/**
 	 * Guitar Fret Noise (MIDI instrument 120)
-	 *
-	 * @var int
 	 */
-	const GuitarFretNoise = 120;
+	const int GuitarFretNoise = 120;
 	/**
 	 * Breath Noise (MIDI instrument 121)
-	 *
-	 * @var int
 	 */
-	const BreathNoise = 121;
+	const int BreathNoise = 121;
 	/**
 	 * Seashore (MIDI instrument 122)
-	 *
-	 * @var int
 	 */
-	const Seashore = 122;
+	const int Seashore = 122;
 	/**
 	 * Bird Song (MIDI instrument 123)
-	 *
-	 * @var int
 	 */
-	const BirdSong = 123;
+	const int BirdSong = 123;
 	/**
 	 * Telephone Ring (MIDI instrument 124)
-	 *
-	 * @var int
 	 */
-	const TelephoneRing = 124;
+	const int TelephoneRing = 124;
 	/**
 	 * Helicopter (MIDI instrument 125)
-	 *
-	 * @var int
 	 */
-	const Helicopter = 125;
+	const int Helicopter = 125;
 	/**
 	 * Applause (MIDI instrument 126)
-	 *
-	 * @var int
 	 */
-	const Applause = 126;
+	const int Applause = 126;
 	/**
 	 * Gunshot (MIDI instrument 127)
-	 *
-	 * @var int
 	 */
-	const Gunshot = 127;
+	const int Gunshot = 127;
 
-	private static $instrumentMap = array(
+	private static array $instrumentMap = array(
 		self::ConcertGrand => 'Concert Grand',
 		self::Piano => 'Piano',
 		self::ElectricPiano => 'Electric Piano',
@@ -917,25 +659,21 @@ final class Instrument {
 		self::TelephoneRing => 'Telephone Ring',
 		self::Helicopter => 'Helicopter',
 		self::Applause => 'Applause',
-		self::Gunshot => 'Gunshot'
+		self::Gunshot => 'Gunshot',
 	);
 
 	/**
 	 * Gets the name of the specified MIDI instrument
 	 *
-	 * @param int $instrument One of the \Tmont\Midi\Instrument constants
+	 * @param int $instrument One of the Instrument constants
 	 * @return string The friendly name of the MIDI instrument
 	 * @throws InvalidArgumentException
-	 * @since 1.0
-	 *
 	 */
-	public static function getInstrumentName($instrument) {
+	public static function getInstrumentName(int $instrument): string {
 		if (!isset(self::$instrumentMap[$instrument])) {
-			throw new \InvalidArgumentException('Invalid instrument; use one of the \Tmont\Midi\Instrument constants');
+			throw new InvalidArgumentException('Invalid instrument; use one of the \Tmont\Midi\Instrument constants');
 		}
 
 		return self::$instrumentMap[$instrument];
 	}
 }
-
-?>
