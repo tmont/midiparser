@@ -8,6 +8,8 @@
 
 namespace Tmont\Midi\Event;
 
+use RangeException;
+
 /**
  * Represents the set time signature meta event
  *
@@ -25,6 +27,10 @@ class TimeSignatureEvent extends MetaEvent {
 	 * @param int $metronomePulse The number of clock ticks per metronome pulse
 	 */
 	public function __construct(int $numerator, int $denominator, int $metronomePulse = 24, int $thirtySecondNotesPerQuarterNote = 8) {
+        if (($denominator & ($denominator - 1)) !== 0 || $denominator <= 0) {
+            throw new RangeException("denominator must be a power of 2, got {$denominator}");
+        }
+
 		parent::__construct(array($numerator, log($denominator, 2), $metronomePulse, $thirtySecondNotesPerQuarterNote));
 	}
 
@@ -46,7 +52,7 @@ class TimeSignatureEvent extends MetaEvent {
 	 * @todo  Move to Util
 	 */
 	public static function getTimeSignature(int $numerator, int $logarithmicDenominator): string {
-		return $numerator . '/' . pow($logarithmicDenominator, 2);
+		return $numerator . '/' . pow(2, $logarithmicDenominator);
 	}
 
 	/**
