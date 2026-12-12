@@ -71,13 +71,14 @@ class ControllerTest extends TestCase {
 			Controller::NON_REGISTERED_PARAMETER_NUMBER_MSB => 'Non-registered Parameter Number (most significant bits)',
 			Controller::REGISTERED_PARAMETER_NUMBER_LSB => 'Registered Parameter Number (least significant bits)',
 			Controller::REGISTERED_PARAMETER_NUMBER_MSB => 'Registered Parameter Number (most significant bits)',
-			Controller::MODE_MESSAGE1 => 'Mode Message #1',
-			Controller::MODE_MESSAGE2 => 'Mode Message #2',
-			Controller::MODE_MESSAGE3 => 'Mode Message #3',
-			Controller::MODE_MESSAGE4 => 'Mode Message #4',
-			Controller::MODE_MESSAGE5 => 'Mode Message #5',
-			Controller::MODE_MESSAGE6 => 'Mode Message #6',
-			Controller::MODE_MESSAGE7 => 'Mode Message #7'
+            Controller::ALL_SOUND_OFF => 'Mute all sound',
+            Controller::RESET_ALL_CONTROLLERS => 'Reset controllers to default value',
+            Controller::LOCAL_SWITCH => 'Toggles internal connections of MIDI devices',
+            Controller::ALL_NOTES_OFF => 'Mute all currently playing notes',
+            Controller::OMNI_MODE_ON => 'Enables Omni mode',
+            Controller::OMNI_MODE_OFF => 'Disables Omni mode',
+            Controller::MONO_MODE_ON => 'Sets device mode to monophonic',
+            Controller::POLY_MODE_ON => 'Sets device mode to polyphonic',
 		);
 
 		foreach ($controllerMap as $controller => $name) {

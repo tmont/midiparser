@@ -269,34 +269,17 @@ final class Controller {
 	 * Registered Parameter Number (most significant bits)
 	 */
 	const int REGISTERED_PARAMETER_NUMBER_MSB = 0x65;
-	/**
-	 * Mode Message #1
-	 */
-	const int MODE_MESSAGE1 = 0x79;
-	/**
-	 * Mode Message #2
-	 */
-	const int MODE_MESSAGE2 = 0x7A;
-	/**
-	 * Mode Message #3
-	 */
-	const int MODE_MESSAGE3 = 0x7B;
-	/**
-	 * Mode Message #4
-	 */
-	const int MODE_MESSAGE4 = 0x7C;
-	/**
-	 * Mode Message #5
-	 */
-	const int MODE_MESSAGE5 = 0x7D;
-	/**
-	 * Mode Message #6
-	 */
-	const int MODE_MESSAGE6 = 0x7E;
-	/**
-	 * Mode Message #7
-	 */
-	const int MODE_MESSAGE7 = 0x7F;
+
+    const int ALL_SOUND_OFF = 0x78;
+	const int RESET_ALL_CONTROLLERS = 0x79;
+	const int LOCAL_SWITCH = 0x7A;
+	const int ALL_NOTES_OFF = 0x7B;
+	const int OMNI_MODE_OFF = 0x7C;
+	const int OMNI_MODE_ON = 0x7D;
+	const int MONO_MODE_ON = 0x7E;
+	const int POLY_MODE_ON = 0x7F;
+
+
 
 	/**
 	 * @ignore
@@ -365,13 +348,14 @@ final class Controller {
 		self::NON_REGISTERED_PARAMETER_NUMBER_MSB => 'Non-registered Parameter Number (most significant bits)',
 		self::REGISTERED_PARAMETER_NUMBER_LSB => 'Registered Parameter Number (least significant bits)',
 		self::REGISTERED_PARAMETER_NUMBER_MSB => 'Registered Parameter Number (most significant bits)',
-		self::MODE_MESSAGE1 => 'Mode Message #1',
-		self::MODE_MESSAGE2 => 'Mode Message #2',
-		self::MODE_MESSAGE3 => 'Mode Message #3',
-		self::MODE_MESSAGE4 => 'Mode Message #4',
-		self::MODE_MESSAGE5 => 'Mode Message #5',
-		self::MODE_MESSAGE6 => 'Mode Message #6',
-		self::MODE_MESSAGE7 => 'Mode Message #7',
+		self::ALL_SOUND_OFF => 'Mute all sound',
+		self::RESET_ALL_CONTROLLERS => 'Reset controllers to default value',
+		self::LOCAL_SWITCH => 'Toggles internal connections of MIDI devices',
+		self::ALL_NOTES_OFF => 'Mute all currently playing notes',
+		self::OMNI_MODE_ON => 'Enables Omni mode',
+		self::OMNI_MODE_OFF => 'Disables Omni mode',
+		self::MONO_MODE_ON => 'Sets device mode to monophonic',
+		self::POLY_MODE_ON => 'Sets device mode to polyphonic',
 	);
 
 	/**
@@ -384,7 +368,7 @@ final class Controller {
 	 */
 	public static function getControllerName(int $controller): string {
 		if (!isset(self::$controllerMap[$controller])) {
-			throw new InvalidArgumentException('Invalid controller');
+			throw new InvalidArgumentException("Invalid controller \"{$controller}\"");
 		}
 
 		return self::$controllerMap[$controller];
