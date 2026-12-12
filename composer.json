@@ -3,6 +3,13 @@
 	"description": "MIDI parsing library",
 	"keywords": [ "midi", "parser", "music" ],
 	"license": "WTFPL",
+    "homepage": "https://phpmidiparser.com/",
+    "archive": {
+        "exclude": [
+            "tests/",
+            ".git-blame-ignore-revs"
+        ]
+    },
 	"authors": [
 		{
 			"name": "tmont"
