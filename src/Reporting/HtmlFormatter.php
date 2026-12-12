@@ -24,7 +24,7 @@ use Tmont\Midi\Util\Util;
  * @subpackage Reporting
  */
 class HtmlFormatter extends Formatter {
-	const string VERSION = '1.1.0';
+	const string VERSION = '2.0.0';
 
 	/**
 	 * The number of the current track
