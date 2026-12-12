@@ -47,7 +47,4 @@ composer run test
 
 # with coverage
 composer run coverage
-
-# generate dependency graphics
-composer run deps-report
  ```
