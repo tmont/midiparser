@@ -1,41 +1,75 @@
 # PHP MIDI Parser
+
+A PHP library to parse MIDI data.
+
+Requires PHP >= 8.4.0. For PHP versions prior to 8.4.0 use v1.x.
+
 Licensed under [WTFPL](https://github.com/tmont/midiparser/blob/master/LICENSE)
 
+Cooler-looking information at the [website](https://phpmidiparser.com/).
+
 ## Installation
-### Requirements
-* PHP >= 5.3.0
+```bash
+composer install tmont/midiparser
+```
 
 ## Usage
-If you clone the repository, you can run `ant sample` to run the sample
-script at [./sample/test.php](./sample/test.php), which will generate
-an HTML report.
-
-The following snippet is an example of how to generate a plaintext
-report.
+Load the library using composer's autoload:
 
 ```php
 require_once 'vendor/autoload.php';
+```
 
-use Tmont\Midi\Parsing\FileParser;
-use Tmont\Midi\Reporting\TextFormatter;
-use Tmont\Midi\Reporting\Printer;
+Generate a text report on stdout:
 
-//create a new file parser
+```php
 $parser = new FileParser();
 
-//replace this path with the path to an actual MIDI file
 $parser->load('/path/to/midi/file.mid');
+// alternatively, directly pass MIDI data
+$midiData = base64_encode(file_get_contents('/path/to/midi/file.mid'));
+$parser->load('data://audio/midi;base64,' . $midiData);
 
-//create a Printer object
 $printer = new Printer(new TextFormatter(), $parser);
-
-//output the parse result
 $printer->printAll();
 ```
 
-### Parser Usage
-If you want more control over the data, you can use the parser directly. See the 
-[print notes](./sample/print-notes.php) sample script for an example of how to do this.
+Generate an HTML report:
+
+```php
+$parser = new FileParser();
+$parser->load('/path/to/midi/file.mid');
+
+$formatter = new HtmlFormatter();
+$formatter->setMultiFile(true); // leave false and use FilePrinter for one gigantic file
+
+$printer = new MultiFilePrinter($formatter, $parser, './output');
+$printer->printAll();
+```
+
+Use the parser directly:
+
+```php
+// this will print every "Note On" event with note name and velocity (e.g. volume)
+// along with the track name
+$parser = new FileParser();
+$parser->load('/path/to/midi/file.mid');
+
+$currentTrackName = null;
+while ($chunk = $parser->parse()) {
+    if ($chunk instanceof Event\TrackNameEvent) {
+        $currentTrackName = $chunk->getParamDescription();
+    } else if ($chunk instanceof Event\NoteOnEvent) {
+        list($channel, $noteNumber, $velocity) = $chunk->getData();
+        if ($velocity) {
+            // MIDI generators often use a NOTE ON event with a velocity of 0
+            // to stop playing a note in lieu of a NOTE OFF event
+            $noteName = Note::getNoteName($noteNumber);
+            echo "{$currentTrackName}: [{$channel}] {$noteName} (velocity={$velocity})" . PHP_EOL;
+        }
+    }
+}
+```
 
 ## Development
 ```bash
@@ -45,6 +79,6 @@ composer install
 # run tests
 composer run test
 
-# with coverage
+# run tests with coverage
 composer run coverage
  ```
