@@ -13,6 +13,10 @@
 		"source": "https://github.com/tmont/midiparser"
 	},
 
+    "require": {
+        "php": ">=8.4.0"
+    },
+
 	"require-dev": {
 		"phpunit/phpunit": "13.5.2"
 	},
