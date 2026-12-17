@@ -186,6 +186,10 @@ final class Controller {
 	 */
 	const int SOUND_CONTROLLER4 = 0x49;
 	/**
+	 * Sound Controller #5
+	 */
+	const int SOUND_CONTROLLER5 = 0x4A;
+	/**
 	 * Sound Controller #6
 	 */
 	const int SOUND_CONTROLLER6 = 0x4B;
@@ -327,6 +331,7 @@ final class Controller {
 		self::SOUND_CONTROLLER2 => 'Sound Controller #2',
 		self::SOUND_CONTROLLER3 => 'Sound Controller #3',
 		self::SOUND_CONTROLLER4 => 'Sound Controller #4',
+		self::SOUND_CONTROLLER5 => 'Sound Controller #5',
 		self::SOUND_CONTROLLER6 => 'Sound Controller #6',
 		self::SOUND_CONTROLLER7 => 'Sound Controller #7',
 		self::SOUND_CONTROLLER8 => 'Sound Controller #8',
