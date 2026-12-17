@@ -69,6 +69,10 @@ abstract class Parser {
 		$this->afterSetFile();
 	}
 
+	public function getFile(): SplFileObject | null {
+		return $this->file;
+	}
+
 	/**
 	 * Gets the current parse state
 	 *

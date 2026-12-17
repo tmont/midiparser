@@ -38,73 +38,63 @@ class HtmlFormatterTest extends TestCase {
 
 	public function testBeforeFile() {
 		$expected = <<<HTML
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
-"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<!DOCTYPE html>
 
-<html xmlns="http://www.w3.org/1999/xhtml" lang="en">
+<html lang="en">
 	<head>
 		<title>MIDI Parse Results</title>
 		<meta http-equiv="content-type" content="text/html; charset=utf-8"/>
+		<meta name="viewport" content="width=device-width, initial-scale=1"/>
 		<link type="text/css" href="./midiparser.css" rel="stylesheet"/>
-		<script type="text/javascript" src="./midiparser.js"></script>
 	</head>
 
 	<body>
-		
+		<div id="bg-tile"></div>
 		<div id="wrapper">
-			<div id="nav">
-				<div class="nav" id="nav-previous" title="previous track"></div>
-				<div class="nav" id="nav-next" title="next track"></div>
-			</div>
 			<div id="content">
 				<table id="parse-results">
 
 HTML;
-		$this->assertEquals($expected, $this->obj->beforeFile());
+		$this->assertEquals($expected, $this->obj->beforeFile([]));
 	}
 
 	public function testBeforeFileWithMultiFile() {
 		$expected = <<<HTML
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
-"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<!DOCTYPE html>
 
-<html xmlns="http://www.w3.org/1999/xhtml" lang="en">
+<html lang="en">
 	<head>
 		<title>MIDI Parse Results</title>
 		<meta http-equiv="content-type" content="text/html; charset=utf-8"/>
+		<meta name="viewport" content="width=device-width, initial-scale=1"/>
 		<link type="text/css" href="./midiparser.css" rel="stylesheet"/>
-		<script type="text/javascript" src="./midiparser.js"></script>
 	</head>
 
 	<body>
-		<div id="page"> </div>
+		<div id="bg-tile"></div>
 		<div id="wrapper">
-			<div id="nav">
-				<div class="nav" id="nav-previous" title="previous page"></div>
-				<div class="nav" id="nav-next" title="next page"></div>
-			</div>
 			<div id="content">
 				<table id="parse-results">
 
 HTML;
 		$this->obj = new HtmlFormatter();
 		$this->obj->setMultiFile(true);
-		$this->assertEquals($expected, $this->obj->beforeFile());
+		$this->assertEquals($expected, $this->obj->beforeFile([]));
 	}
 
 	public function testBeforeChunkWithChannelEvent() {
 		$chunk = $this->createStub(ChannelEvent::class);
-		$this->assertEquals('', $this->obj->beforeChunk($chunk));
+		$this->assertEquals('', $this->obj->beforeChunk($chunk, []));
 	}
 
 	public function testBeforeChunkWithMetaEvent() {
 		$chunk = $this->createStub(MetaEvent::class);
-		$this->assertEquals('', $this->obj->beforeChunk($chunk));
+		$this->assertEquals('', $this->obj->beforeChunk($chunk, []));
 	}
 
 	public function testBeforeChunkWithDelta() {
 		$chunk = $this->createStub(Delta::class);
-		$this->assertEquals('', $this->obj->beforeChunk($chunk));
+		$this->assertEquals('', $this->obj->beforeChunk($chunk, []));
 	}
 
 	public function testBeforeChunkWithTrackHeader() {
@@ -121,7 +111,7 @@ HTML;
 			->method('getLength')
 			->willReturn(1);
 
-		$this->assertEquals('<tr class="header">foo<td><tt>64</tt></td>', $this->obj->beforeChunk($chunk));
+		$this->assertEquals('<tr class="header" id="offset-0">foo<td><tt>64</tt></td>', $this->obj->beforeChunk($chunk, []));
 	}
 
 	public function testBeforeChunkWithFileHeader() {
@@ -138,17 +128,17 @@ HTML;
 			->method('getLength')
 			->willReturn(1);
 
-		$this->assertEquals('<tr class="header">foo<td><tt>64</tt></td>', $this->obj->beforeChunk($chunk));
+		$this->assertEquals('<tr class="header" id="offset-0">foo<td><tt>64</tt></td>', $this->obj->beforeChunk($chunk, []));
 	}
 
 	public function testAfterChunk() {
 		$chunk = $this->createStub(Chunk::class);
-		$this->assertEquals('</tr>', $this->obj->afterChunk($chunk));
+		$this->assertEquals('</tr>', $this->obj->afterChunk($chunk, []));
 	}
 
 	public function testBeforeFileHeader() {
 		$chunk = $this->createStub(FileHeader::class);
-		$this->assertEquals("\t\t\t\t\t<tbody>\n", $this->obj->beforeFileHeader($chunk));
+		$this->assertEquals("\t\t\t\t\t<tbody>\n", $this->obj->beforeFileHeader($chunk, []));
 	}
 
 	public function testFormatFileHeader() {
@@ -159,13 +149,13 @@ HTML;
 
 		$this->assertEquals(
 			'<td><a name="file-header"></a>MIDI file format: foo, # of tracks: bar, Time division: baz</td>',
-			$this->obj->formatFileHeader($chunk)
+			$this->obj->formatFileHeader($chunk, [])
 		);
 	}
 
 	public function testAfterFileHeader() {
 		$chunk = $this->createStub(FileHeader::class);
-		$this->assertEquals("\t\t\t\t\t</tbody>\n", $this->obj->afterFileHeader($chunk));
+		$this->assertEquals("\t\t\t\t\t</tbody>\n", $this->obj->afterFileHeader($chunk, []));
 	}
 
 	public function testBeforeTrack() {
@@ -173,7 +163,7 @@ HTML;
 					<tbody>
 						<tr class="trackheader">
 							<td colspan="3">
-								<a class="track" id="track1" name="track1"></a>
+								<a class="track" id="track-0"></a>
 								Track 1
 							</td>
 						</tr>
@@ -182,7 +172,7 @@ HTML;
 
 HTML;
 
-		$this->assertEquals($html, $this->obj->beforeTrack());
+		$this->assertEquals($html, $this->obj->beforeTrack([]));
 	}
 
 	public function testFormatTrackHeader() {
@@ -192,14 +182,14 @@ HTML;
 			->willReturn(array(10));
 
 		$this->assertEquals(
-			'<td>Track size: 10 bytes</td>',
-			$this->obj->formatTrackHeader($chunk)
+			'<td>Track size: <span class="number-fmt">10</span> bytes</td>',
+			$this->obj->formatTrackHeader($chunk, [])
 		);
 	}
 
 	public function testBeforeEventWithNoDelta() {
 		$chunk = $this->createStub(Event::class);
-		$this->assertEquals('', $this->obj->beforeEvent($chunk));
+		$this->assertEquals('', $this->obj->beforeEvent($chunk, []));
 	}
 
 	private function setUpAndVerifyDetailForBeforeEvent(): void {
@@ -216,7 +206,7 @@ HTML;
 			->method('getLength')
 			->willReturn(2);
 
-		$this->assertEquals('', $this->obj->beforeChunk($delta));
+		$this->assertEquals('', $this->obj->beforeChunk($delta, []));
 	}
 
 	public function testBeforeEventWithChannelEvent() {
@@ -232,7 +222,7 @@ HTML;
 
 		$expected = '<tr class="channel">foo<td><tt><span class="delta">81 7F</span> 80 40 00 00 00 90<br />87 A9</tt></td>';
 
-		$this->assertEquals($expected, $this->obj->beforeEvent($event));
+		$this->assertEquals($expected, $this->obj->beforeEvent($event, []));
 	}
 
 	public function testBeforeEventWithMetaEvent() {
@@ -248,12 +238,12 @@ HTML;
 
 		$expected = '<tr class="meta">foo<td><tt><span class="delta">81 7F</span> 80 40 00 00 00 90<br />87 A9</tt></td>';
 
-		$this->assertEquals($expected, $this->obj->beforeEvent($event));
+		$this->assertEquals($expected, $this->obj->beforeEvent($event, []));
 	}
 
 	public function testFormatEventWithNoDelta() {
 		$chunk = $this->createStub(Event::class);
-		$this->assertEquals('', $this->obj->formatEvent($chunk));
+		$this->assertEquals('', $this->obj->formatEvent($chunk, []));
 	}
 
 	public function testFormatEvent() {
@@ -262,7 +252,7 @@ HTML;
 			->method('getData')
 			->willReturn(array(10));
 
-		$this->assertEquals('', $this->obj->beforeChunk($delta));
+		$this->assertEquals('', $this->obj->beforeChunk($delta, []));
 
 		$chunk = $this->createPartialMock(Event::class, array('getData', '__toString', 'getType', 'toBinary', 'getLength'));
 		$chunk->expects($this->once())
@@ -271,58 +261,45 @@ HTML;
 
 		$this->assertEquals(
 			'<td><span class="delta">[10 ticks]</span> foo</td>',
-			$this->obj->formatEvent($chunk)
+			$this->obj->formatEvent($chunk, [])
 		);
 	}
 
 	public function testAfterTrack() {
-		$this->assertEquals("\t\t\t\t\t</tbody>\n", $this->obj->afterTrack());
+		$this->assertEquals("\t\t\t\t\t</tbody>\n", $this->obj->afterTrack([]));
 	}
 
 	public function testAfterFile() {
         $expectedVersion = preg_quote(self::$expectedVersion);
-		$date = date('M j, Y');
 		$expected = <<<HTML
-				</table>
-			</div>
-
-			<div id="footer">
-				<p>
-					Generated by <a title="PHP MIDI Parser {$expectedVersion}" href="https://phpmidiparser.com/">PHP MIDI Parser {$expectedVersion}</a> in 10 seconds on $date \d\d?:\d\d:\d\d [AP]M
-					<br />
-					&copy; 2009 <a title="by Tommy Montgomery" href="https://tmont.com/">Tommy Montgomery</a>
-				</p>
-			</div>
-		</div>
-	</body>
-</html>
+Generated by <a title="PHP MIDI Parser {$expectedVersion}" href="https://phpmidiparser.com/">PHP MIDI Parser {$expectedVersion}</a>
 HTML;
 
-		$this->assertMatchesRegularExpression("@$expected@", $this->obj->afterFile(10, 11));
+		$this->assertMatchesRegularExpression("@$expected@", $this->obj->afterFile(10, 11, []));
+
+		$expected = <<<HTML
+&copy; 2009&ndash;2026 <a title="by Tommy Montgomery" href="https://tmont.com/">Tommy Montgomery</a>
+HTML;
+		$this->assertMatchesRegularExpression("@$expected@", $this->obj->afterFile(10, 11, []));
+		$this->assertMatchesRegularExpression('@<script type="text/javascript" src="\./midiparser\.js"></script>@', $this->obj->afterFile(10, 11, []));
 	}
 
 	public function testAfterFileWithMultiFile() {
-        $expectedVersion = preg_quote(self::$expectedVersion);
-		$date = date('M j, Y');
-		$expected = <<<HTML
-				</table>
-			</div>
-
-			<div id="footer">
-				<p>
-					Generated by <a title="PHP MIDI Parser {$expectedVersion}" href="https://phpmidiparser.com/">PHP MIDI Parser {$expectedVersion}</a> on $date \d\d?:\d\d:\d\d [AP]M
-					<br />
-					&copy; 2009 <a title="by Tommy Montgomery" href="https://tmont.com/">Tommy Montgomery</a>
-				</p>
-			</div>
-		</div>
-	</body>
-</html>
-HTML;
-
 		$this->obj = new HtmlFormatter();
 		$this->obj->setMultiFile(true);
-		$this->assertMatchesRegularExpression("@$expected@", $this->obj->afterFile(10, 11));
+		$expectedVersion = preg_quote(self::$expectedVersion);
+		$expected = <<<HTML
+Generated by <a title="PHP MIDI Parser {$expectedVersion}" href="https://phpmidiparser.com/">PHP MIDI Parser {$expectedVersion}</a>
+HTML;
+
+		$this->assertMatchesRegularExpression("@$expected@", $this->obj->afterFile(10, 11, []));
+
+		$expected = <<<HTML
+&copy; 2009&ndash;2026 <a title="by Tommy Montgomery" href="https://tmont.com/">Tommy Montgomery</a>
+HTML;
+		$this->assertMatchesRegularExpression("@$expected@", $this->obj->afterFile(10, 11, []));
+		$this->assertMatchesRegularExpression('@<script type="text/javascript" src="\./midiparser\.js"></script>@', $this->obj->afterFile(10, 11, []));
+		$this->assertMatchesRegularExpression("@$expected@", $this->obj->afterFile(10, 11, []));
 	}
 
 	public function testGetPostProcessor() {

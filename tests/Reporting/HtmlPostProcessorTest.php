@@ -30,13 +30,9 @@ class HtmlPostProcessorTest extends TestCase {
 
 	public function testExecute() {
 		$dir = dirname(__DIR__, 2) . '/src/Reporting/_html';
-		$this->assertFileExists($dir . '/midiparser.js');
 		$this->assertFileExists($dir . '/midiparser-multi.js');
 		$this->assertFileExists($dir . '/midiparser.css');
-		$this->assertFileExists($dir . '/row.png');
-		$this->assertFileExists($dir . '/arrow_left.png');
-		$this->assertFileExists($dir . '/arrow_right.png');
-		$this->assertFileExists($dir . '/loading.gif');
+		$this->assertFileExists($dir . '/dark-dot.png');
 
 		$file = $this->getMockBuilder(SplTempFileObject::class)
 			->onlyMethods([ 'fwrite' ])
@@ -45,7 +41,7 @@ class HtmlPostProcessorTest extends TestCase {
 			->method('fwrite');
 
 		$this->obj = $this->createPartialMock(HtmlPostProcessor::class, array('copyFile', 'createFileObject'));
-		$this->obj->expects($this->exactly(5))
+		$this->obj->expects($this->exactly(2))
 			->method('copyFile');
 		$this->obj->expects($this->once())
 			->method('createFileObject')

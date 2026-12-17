@@ -1,119 +1,188 @@
 (function() {
 
-	var currentPage = 0;
-	var numPages = {numItems};
-	var pageHistory = [];
+	const stats = window.midiParserStats;
+	const isMultiFile = stats.isMultiFile;
+	let currentPage = 0;
+    const numPages = stats.numPages;
+	const pageHistory = [];
 
 	var init = function() {
-		window.onresize = setDivHeight;
-		window.setPageCoordinates = setPageCoordinates;
+		document.getElementById('track-selector').addEventListener('change', (e) => {
+			const trackNum = e.target.value;
+			const trackOffset = stats.trackStats[trackNum].offset;
+			console.log(`track ${trackNum} offset: ${trackOffset}`);
 
-		document.getElementById('nav-previous').onclick = previousPage;
-		document.getElementById('nav-next').onclick = nextPage;
+			if (!isMultiFile) {
+				scrollTo(`track-${trackNum}`);
+				return;
+			}
 
-		document.onkeypress = handleKeyPress;
+			let newPage = null;
+			const pageStats = stats.pageStats;
+			for (let i = 0; i < pageStats.length; i++) {
+				const offsetEnd = pageStats[i].offsetEnd || Infinity;
+				if (trackOffset < offsetEnd) {
+					newPage = i;
+					break;
+				}
+			}
+
+			if (typeof newPage !== 'number') {
+				newPage = pageStats.length - 1;
+			}
+
+			newPage++;
+			currentPage = newPage;
+			gotoPage(Number(newPage), `track-${trackNum}`);
+		});
+
+		if (isMultiFile) {
+			document.addEventListener('keyup', (e) => {
+				switch (e.key) {
+					case 'ArrowLeft':
+						previousPage();
+						break;
+					case 'ArrowRight':
+						nextPage();
+						break;
+				}
+			});
+		}
+
+		const messageCenter = document.querySelector('.message-center');
+		messageCenter.addEventListener('transitionend', (e) => {
+			if (e.propertyName !== 'opacity') {
+				return;
+			}
+
+			messageCenter.textContent = '';
+			messageCenter.classList.remove('hiding');
+		})
 
 		nextPage();
-		setDivHeight();
 
-		window.setTimeout(setPageCoordinates, 500);
-	};
+        const dateFormatter = new Intl.DateTimeFormat([], {
+            dateStyle: 'long',
+            timeStyle: 'short',
+        });
+        document.querySelectorAll('time').forEach((time) => {
+            const utc = time.getAttribute('datetime');
+            if (!utc) {
+                return;
+            }
 
-	var setPageCoordinates = function() {
-		var content = document.getElementById('content');
-		var coords = getGlobalPosition(content);
-		var page = document.getElementById('page');
+            time.innerText = dateFormatter.format(new Date(utc));
+            time.setAttribute('title', utc);
+        });
 
-		page.style.top = (coords[1] + 2) + 'px';
-		page.style.left = (coords[0] + content.clientWidth - page.clientWidth + 1) + 'px';
-	};
+		const numberFormatter = new Intl.NumberFormat();
+		document.querySelectorAll('.number-fmt').forEach((el) => {
+			const num = Number(el.textContent);
+			if (isNaN(num)) {
+				return;
+			}
 
-	var getGlobalPosition = function(element) {
-		var pos = (typeof (element.offsetLeft) == 'undefined') ? [0, 0] : [element.offsetLeft, element.offsetTop];
-		while (element = element.offsetParent) {
-			pos[0] += parseInt(element.offsetLeft);
-			pos[1] += parseInt(element.offsetTop);
-		}
+			el.textContent = numberFormatter.format(num);
+		});
 
-		return pos;
-	};
+		const eventDialog = document.getElementById('event-details');
+		const eventToggler = document.querySelector('.event-details-toggler');
+		const rect = eventToggler.getBoundingClientRect();
+		eventDialog.style.left = rect.left + 'px';
+		eventDialog.style.top = (rect.top + rect.height + 5) + 'px';
 
-	var handleKeyPress = function(e) {
-		e = e || window.event;
-
-		switch (e.keyCode) {
-			case 37:
-				previousPage();
-				break;
-			case 39:
-				nextPage();
-				break;
-		}
-	};
-
-	var createLoadingOverlay = function() {
-		var parent = document.getElementById('content');
-		var loader = document.createElement('div');
-		loader.id = 'loader';
-		loader.style.top = (Math.floor(parent.offsetHeight / 2) - 30) + 'px';
-		loader.style.left = (Math.floor(parent.offsetWidth / 2) - 50) + 'px';
-
-		parent.appendChild(loader);
-	};
-
-	var removeLoadingOverlay = function() {
-		var loader = document.getElementById('loader');
-		if (loader) {
-			loader.parentNode.removeChild(loader);
+		const firstBtn = document.querySelector('.pagination-ctrl-first');
+		const lastBtn = document.querySelector('.pagination-ctrl-last');
+		const prevBtn = document.querySelector('.pagination-ctrl-prev');
+		const nextBtn = document.querySelector('.pagination-ctrl-next');
+		if (prevBtn) {
+			firstBtn.disabled = true;
+			firstBtn.addEventListener('click', () => {
+				currentPage = 1;
+				gotoPage(currentPage);
+			});
+			lastBtn.addEventListener('click', () => {
+				currentPage = numPages;
+				gotoPage(currentPage);
+			});
+			prevBtn.disabled = true;
+			prevBtn.addEventListener('click', previousPage);
+			nextBtn.addEventListener('click', nextPage);
 		}
 	};
 
-	var setDivHeight = function() {
-		var parseResults = document.getElementById('content');
-		var windowHeight = typeof (window.innerHeight) != 'undefined' ? window.innerHeight : document.documentElement.clientHeight;
+	const updatePagination = () => {
+		const totalPages = stats.numPages;
+		const firstPage = Math.max(1, currentPage - 3);
+		const lastPage = Math.min(totalPages, currentPage + 3);
 
-		parseResults.style.height = Math.max(100, (windowHeight - 100)) + 'px';
-		setPageCoordinates();
-	};
+		const container = document.querySelector('.pagination-ctrl-page-list');
+		if (!container) {
+			return;
+		}
+		container.innerHTML = '';
 
-	var gotoPage = function(pageNumber) {
-		if (typeof (pageHistory[pageNumber]) != 'undefined') {
-			setParseResultsContents(pageNumber);
-		} else {
-			var request = createAjaxRequest('data' + pageNumber + '.html', 'GET', true, pageHandler);
-			if (request) {
-				createLoadingOverlay();
-				request.send(null);
+		for (let i = firstPage; i <= lastPage; i++) {
+			const li = document.createElement('li');
+			if (i === currentPage) {
+				li.classList.add('active');
+				li.textContent = i;
 			} else {
-				alert('EPIC FAIL');
+				const btn = document.createElement('button');
+				btn.classList.add('link');
+				btn.textContent = i.toString();
+				li.appendChild(btn);
+				btn.addEventListener('click', () => {
+					currentPage = i;
+					gotoPage(currentPage);
+				});
 			}
+
+			container.appendChild(li);
 		}
+
+		document.querySelector('.pagination-ctrl-first').disabled = currentPage === 1;
+		document.querySelector('.pagination-ctrl-prev').disabled = currentPage === 1;
+		document.querySelector('.pagination-ctrl-next').disabled = currentPage === totalPages;
+		document.querySelector('.pagination-ctrl-last').disabled = currentPage === totalPages;
 	};
 
-	var pageHandler = function(request, e) {
-		if (request.readyState === 4 && request.status === 200) {
-			removeLoadingOverlay();
-			pageHistory[currentPage] = request.responseText;
-			setParseResultsContents(currentPage);
-		}
-	};
-
-	var setParseResultsContents = function(pageNumber) {
-		var page = document.getElementById('page');
-
-		if (window.event) {
-			//ie hackery
-			var parseResults = document.getElementById('parse-results');
-			parseResults.parentNode.removeChild(parseResults);
-			document.getElementById('content').innerHTML = '<table id="parse-results">' + pageHistory[pageNumber] + '</table>';
-			if (!page.firstChild) {
-				page.appendChild(document.createTextNode('dummy'));
-			}
+	var gotoPage = function(pageNumber, scrollId) {
+		if (typeof (pageHistory[pageNumber]) != 'undefined') {
+			setParseResultsContents(pageNumber, scrollId);
 		} else {
-			document.getElementById('parse-results').innerHTML = pageHistory[pageNumber];
+			const messageCenter = document.querySelector('.message-center');
+			messageCenter.classList.remove('hiding');
+            messageCenter.textContent = `Fetching page ${pageNumber}…`;
+            fetch('data' + pageNumber + '.html')
+                .then(res => res.text())
+                .then((text) => {
+                    pageHistory[currentPage] = text;
+                    setParseResultsContents(currentPage, scrollId);
+	                messageCenter.classList.add('hiding');
+                })
+                .catch((e) => {
+					console.error(e);
+                    messageCenter.classList.add('danger');
+					messageCenter.textContent = `Failed to fetch page ${pageNumber}`;
+                });
 		}
+	};
 
-		page.replaceChild(document.createTextNode('page ' + pageNumber + '/' + numPages), page.firstChild);
+	var setParseResultsContents = function(pageNumber, scrollId) {
+        document.getElementById('parse-results').innerHTML = pageHistory[pageNumber];
+		updatePagination();
+
+		if (scrollId) {
+			scrollTo(scrollId);
+		}
+	};
+
+	const scrollTo = (scrollId) => {
+		const el = document.getElementById(scrollId);
+		if (el) {
+			el.scrollIntoView();
+		}
 	};
 
 	var previousPage = function() {
@@ -130,75 +199,7 @@
 		}
 	};
 
-	var getElementsByClassName = function(cls, root, tag) {
-		root = root || document;
-		tag = tag || '*';
-
-		var els = root.getElementsByTagName(tag);
-		var matches = [];
-		for (var i = 0, len = els.length, regex = new RegExp('(^|\\s)' + cls + '($|\\s)', 'i'); i < len; i++) {
-			if (els[i].className.match(regex) != null) {
-				matches.push(els[i]);
-			}
-		}
-
-		return matches;
-	};
-
-	var createAjaxRequest = function() {
-		var requestFactory = null;
-		if (window.XMLHttpRequest) {
-			//Firefox, IE7, Opera, Chrome
-			requestFactory = new XMLHttpRequest();
-			if (typeof (requestFactory.constructor) == 'undefined' || window.opera) {
-				//not checking for constructor breaks IE8
-				//why is everything so difficult?
-				requestFactory.constructor = XMLHttpRequest; //IE7/8 and Opera needsthis
-			}
-		} else if (window.ActiveXObject) {
-			try {
-				//IE6 (h4x0rz!)
-				requestFactory = new ActiveXObjectWrapper('Msxml2.XMLHTTP');
-			} catch (e) {
-				//anything else, whatev
-				requestFactory = false;
-			}
-		} else {
-			requestFactory = false;
-		}
-
-		return function(url, method, async, callback) {
-			if (!requestFactory) {
-				return false;
-			}
-
-			var request = new requestFactory.constructor();
-			method = method.toUpperCase();
-
-			request.open(method, url, async);
-			if (async && callback) {
-				request.onreadystatechange = function(e) {
-					callback.apply(null, [request, e || window.event]);
-				};
-			}
-
-			request.setRequestHeader('Accept', 'text/html');
-
-			if (method === 'POST') {
-				request.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
-				request.setRequestHeader('Connection', 'close');
-			}
-
-			return request;
-		};
-	}();
-
-	var ActiveXObjectWrapper = function(type) {
-		this.constructor = function() {
-			return new ActiveXObject(type);
-		};
-	};
-
-	window.onload = init;
-
+    window.addEventListener('DOMContentLoaded', init, {
+        once: true,
+    });
 }());

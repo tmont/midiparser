@@ -55,7 +55,7 @@ class TextFormatter extends Formatter {
 	 * @uses  TextFormatter::formatText()
 	 * @uses  TextFormatter::increaseIndent()
 	 */
-	public function beforeFile(): string {
+	public function beforeFile(array $stats): string {
 		$text = $this->formatText('---- FILE START ----');
 		$this->increaseIndent();
 		return $text;
@@ -65,7 +65,7 @@ class TextFormatter extends Formatter {
 	 * @uses  TextFormatter::formatText()
 	 * @uses  TextFormatter::increaseIndent()
 	 */
-	public function beforeFileHeader(FileHeader $fileHeader): string {
+	public function beforeFileHeader(FileHeader $fileHeader, array $stats): string {
 		$text = $this->formatText('---- FILE HEADER ----');
 		$this->increaseIndent();
 		return $text;
@@ -75,7 +75,7 @@ class TextFormatter extends Formatter {
 	 * @uses  TextFormatter::formatText()
 	 * @uses  FileHeader::getData()
 	 */
-	public function formatFileHeader(FileHeader $fileHeader): string {
+	public function formatFileHeader(FileHeader $fileHeader, array $stats): string {
 		list($format, $tracks, $timeDivision) = $fileHeader->getData();
 
 		$text = $this->formatText('format:        ' . $format);
@@ -87,7 +87,7 @@ class TextFormatter extends Formatter {
 	/**
 	 * @uses  TextFormatter::decreaseIndent()
 	 */
-	public function afterFileHeader(FileHeader $fileHeader): string {
+	public function afterFileHeader(FileHeader $fileHeader, array $stats): string {
 		$this->decreaseIndent();
 		return '';
 	}
@@ -97,7 +97,7 @@ class TextFormatter extends Formatter {
 	 * @uses  TextFormatter::decreaseIndent()
 	 * @uses  TrackHeader::getData()
 	 */
-	public function formatTrackHeader(TrackHeader $trackHeader): string {
+	public function formatTrackHeader(TrackHeader $trackHeader, array $stats): string {
 		list($size) = $trackHeader->getData();
 
 		$text = $this->formatText('---- TRACK ' . $this->currentTrack . ' (' . $size . ' bytes) ----');
@@ -110,7 +110,7 @@ class TextFormatter extends Formatter {
 	 * @uses  TextFormatter::formatText()
 	 * @uses  Delta::getData()
 	 */
-	public function formatDelta(Delta $delta): string {
+	public function formatDelta(Delta $delta, array $stats): string {
 		list($ticks) = $delta->getData();
 		return $this->formatText('delta: ' . $ticks);
 	}
@@ -119,14 +119,14 @@ class TextFormatter extends Formatter {
 	 * @uses  Event::__toString()
 	 * @uses  TextFormatter::formatText()
 	 */
-	public function formatEvent(Event $event): string {
+	public function formatEvent(Event $event, array $stats): string {
 		return $this->formatText($event->__toString());
 	}
 
 	/**
 	 * @uses  TextFormatter::decreaseIndent()
 	 */
-	public function afterTrack(): string {
+	public function afterTrack(array $stats): string {
 		$this->decreaseIndent();
 		return '';
 	}

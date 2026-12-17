@@ -51,23 +51,15 @@ class HtmlPostProcessor implements PostProcessor {
 	 */
 	public function execute(): void {
 		$target = $this->params['target'] ?? '';
-		$numItems = $this->params['items'] ?? '';
-		$isMultiFile = (bool)($this->params['multi_file'] ?? false);
-
 		$dir = dirname(__FILE__) . '/_html';
-
-		$javascript = $dir . ($isMultiFile ? '/midiparser-multi.js' : '/midiparser.js');
-		$data = preg_replace('/\{numItems\}/', $numItems, file_get_contents($javascript));
+		$data = file_get_contents($dir . '/midiparser-multi.js');
 
 		$this->createFileObject($target . '/midiparser.js')->fwrite($data, strlen($data));
 		unset($data);
 
 		$files = array(
 			'/midiparser.css',
-			'/row.png',
-			'/arrow_left.png',
-			'/arrow_right.png',
-			'/loading.gif'
+			'/dark-dot.png',
 		);
 
 		foreach ($files as $file) {

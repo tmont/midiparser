@@ -71,6 +71,12 @@ while ($chunk = $parser->parse()) {
 }
 ```
 
+Other examples can be found in the `scripts/` directory:
+- `scripts/change-tempo.php`: Change the tempo of a MIDI file
+- `scripts/emit.php`: Generate a MIDI file using the `Tmont\Midi\Emit` namespace API
+- `scripts/generate-html.php`: Generate an HTML report for a MIDI file
+- `scripts/transpose.php`: Transpose a MIDI file to a different key
+
 ## Development
 ```bash
 # install dependencies

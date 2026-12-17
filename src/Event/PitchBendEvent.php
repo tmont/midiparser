@@ -31,19 +31,16 @@ class PitchBendEvent extends ChannelEvent {
 	 * Converts the internal MIDI pitch bend value to
 	 * cents (100ths of a whole tone)
 	 *
-	 * @param int $param1 16-bit integer
-	 * @param int $param2 16-bit integer
+	 * @param int $param1 8-bit integer
+	 * @param int $param2 8-bit integer
 	 * @return int Return value is between -100 (one whole tone down) and 100 (one whole tone up)
-	 *
 	 */
 	public static function pitchBendToCents(int $param1, int $param2): int {
-		$param1 &= 0x0FFF;
-		$param2 = ($param2 & 0x0FFF) << 2;
-		$total = $param2 | $param1;
+		// transform to 14-bit value, taking 7 LSB of both params
+		$total = (($param2 & 0x7f) << 7) | ($param1 & 0x7f);
 
-		$total -= 8192;
-		$cents = round($total / 81.92);
-		return $cents;
+		// values below 8192 bend down, values above bend up, normalize to [-100, 100]
+		return round(($total - 8192) / 81.92);
 	}
 
 	/**
@@ -51,5 +48,13 @@ class PitchBendEvent extends ChannelEvent {
 	 */
 	public function getType(): int {
 		return EventType::PITCH_BEND;
+	}
+
+	public static function fromCents(int $channel, int $cents): self {
+		$value = floor($cents * 81.92) + 8192;
+		$param1 = $value & 0x7f;
+		$param2 = ($value >> 7) & 0x7f;
+
+		return new self($channel, $param1, $param2);
 	}
 }

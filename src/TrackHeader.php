@@ -20,7 +20,7 @@ class TrackHeader implements Chunk {
 	/**
 	 * The length of a MIDI track header in bytes
 	 */
-	const LENGTH = 8;
+	const int LENGTH = 8;
 
 	/**
 	 * @param int $size The size of the track in bytes

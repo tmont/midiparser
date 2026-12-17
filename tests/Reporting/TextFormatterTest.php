@@ -17,12 +17,12 @@ class TextFormatterTest extends TestCase {
 	}
 
 	public function testBeforeFile() {
-		$this->assertEquals("---- FILE START ----\n", $this->obj->beforeFile());
+		$this->assertEquals("---- FILE START ----\n", $this->obj->beforeFile([]));
 	}
 
 	public function testBeforeFileHeader() {
 		$fileHeader = $this->createStub(FileHeader::class);
-		$this->assertEquals("---- FILE HEADER ----\n", $this->obj->beforeFileHeader($fileHeader));
+		$this->assertEquals("---- FILE HEADER ----\n", $this->obj->beforeFileHeader($fileHeader, []));
 	}
 
 	public function testFormatFileHeader() {
@@ -35,7 +35,7 @@ class TextFormatterTest extends TestCase {
 			->method('getData')
 			->willReturn(array(1, 7, 240));
 
-		$this->assertEquals($expected, $this->obj->formatFileHeader($fileHeader));
+		$this->assertEquals($expected, $this->obj->formatFileHeader($fileHeader, []));
 	}
 
 	public function testAfterFileHeader() {
@@ -44,7 +44,7 @@ class TextFormatterTest extends TestCase {
 			->method('decreaseIndent');
 
 		$fileHeader = $this->createStub(FileHeader::class);
-		$this->obj->afterFileHeader($fileHeader);
+		$this->obj->afterFileHeader($fileHeader, []);
 	}
 
 	public function testFormatTrackHeaderAndAfterTrack() {
@@ -53,9 +53,9 @@ class TextFormatterTest extends TestCase {
 			->method('getData')
 			->willReturnOnConsecutiveCalls(array(3), array(5));
 
-		$this->assertEquals("---- TRACK 1 (3 bytes) ----\n", $this->obj->formatTrackHeader($trackHeader));
-		$this->obj->afterTrack();
-		$this->assertEquals("---- TRACK 2 (5 bytes) ----\n", $this->obj->formatTrackHeader($trackHeader));
+		$this->assertEquals("---- TRACK 1 (3 bytes) ----\n", $this->obj->formatTrackHeader($trackHeader, []));
+		$this->obj->afterTrack([]);
+		$this->assertEquals("---- TRACK 2 (5 bytes) ----\n", $this->obj->formatTrackHeader($trackHeader, []));
 	}
 
 	public function testFormatDelta() {
@@ -64,7 +64,7 @@ class TextFormatterTest extends TestCase {
 			->method('getData')
 			->willReturn(array(100));
 
-		$this->assertEquals("delta: 100\n", $this->obj->formatDelta($delta));
+		$this->assertEquals("delta: 100\n", $this->obj->formatDelta($delta, []));
 	}
 
 	public function testFormatEvent() {
@@ -73,6 +73,6 @@ class TextFormatterTest extends TestCase {
 			->method('__toString')
 			->willReturn('yay!');
 
-		$this->assertEquals("yay!\n", $this->obj->formatEvent($event));
+		$this->assertEquals("yay!\n", $this->obj->formatEvent($event, []));
 	}
 }

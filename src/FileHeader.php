@@ -22,7 +22,7 @@ class FileHeader implements Chunk {
 	/**
 	 * The length of a MIDI file header
 	 */
-	const LENGTH = 14;
+	const int LENGTH = 14;
 
 	/**
 	 * @param int $midiFormat The MIDI file format; valid values are 0, 1 or 2
@@ -48,6 +48,10 @@ class FileHeader implements Chunk {
 			$this->numTracks,
 			$this->timeDivision
 		);
+	}
+
+	public function getMidiFormat(): int {
+		return $this->midiFormat;
 	}
 
 	/**

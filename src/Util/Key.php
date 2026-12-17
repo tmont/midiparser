@@ -21,128 +21,132 @@ final class Key {
 	/**
 	 * 0 flats, 0 sharps
 	 */
-	const CMajor = '0|0';
+	const string CMajor = '0|0';
 
 	/**
 	 * 1 sharp
 	 */
-	const GMajor = '1|0';
+	const string GMajor = '1|0';
 	/**
 	 * 2 sharps
 	 */
-	const DMajor = '2|0';
+	const string DMajor = '2|0';
 	/**
 	 * 3 sharps
 	 */
-	const AMajor = '3|0';
+	const string AMajor = '3|0';
 	/**
 	 * 4 sharps
 	 */
-	const EMajor = '4|0';
+	const string EMajor = '4|0';
 	/**
 	 * 5 sharps
 	 */
-	const BMajor = '5|0';
+	const string BMajor = '5|0';
 	/**
 	 * 6 sharps
 	 */
-	const FSharpMajor = '6|0';
+	const string FSharpMajor = '6|0';
 	/**
 	 * 7 sharps
 	 */
-	const CSharpMajor = '7|0';
+	const string CSharpMajor = '7|0';
+	const string GSharpMajor = '8|0';
+	const string DSharpMajor = '9|0';
+	const string ASharpMajor = '10|0';
+	const string ESharpMajor = '11|0';
 
 	/**
 	 * 1 flat
 	 */
-	const FMajor = '255|0';
+	const string FMajor = '255|0';
 	/**
 	 * 2 flats
 	 */
-	const BFlatMajor = '254|0';
+	const string BFlatMajor = '254|0';
 	/**
 	 * 3 flats
 	 */
-	const EFlatMajor = '253|0';
+	const string EFlatMajor = '253|0';
 	/**
 	 * 4 flats
 	 */
-	const AFlatMajor = '252|0';
+	const string AFlatMajor = '252|0';
 	/**
 	 * 5 flats
 	 */
-	const DFlatMajor = '251|0';
+	const string DFlatMajor = '251|0';
 	/**
 	 * 6 flats
 	 */
-	const GFlatMajor = '250|0';
+	const string GFlatMajor = '250|0';
 	/**
 	 * 7 flats
 	 */
-	const CFlatMajor = '249|0';
+	const string CFlatMajor = '249|0';
 
 	/**
 	 * 0 sharps, 0 flats
 	 */
-	const AMinor = '0|1';
+	const string AMinor = '0|1';
 
 	/**
 	 * 1 sharp
 	 */
-	const EMinor = '1|1';
+	const string EMinor = '1|1';
 	/**
 	 * 2 sharps
 	 */
-	const BMinor = '2|1';
+	const string BMinor = '2|1';
 	/**
 	 * 3 sharps
 	 */
-	const FSharpMinor = '3|1';
+	const string FSharpMinor = '3|1';
 	/**
 	 * 4 sharps
 	 */
-	const CSharpMinor = '4|1';
+	const string CSharpMinor = '4|1';
 	/**
 	 * 5 sharps
 	 */
-	const GSharpMinor = '5|1';
+	const string GSharpMinor = '5|1';
 	/**
 	 * 6 sharps
 	 */
-	const DSharpMinor = '6|1';
+	const string DSharpMinor = '6|1';
 	/**
 	 * 7 sharps
 	 */
-	const ASharpMinor = '7|1';
+	const string ASharpMinor = '7|1';
 
 	/**
 	 * 1 flat
 	 */
-	const DMinor = '249|1';
+	const string DMinor = '249|1';
 	/**
 	 * 2 flats
 	 */
-	const GMinor = '250|1';
+	const string GMinor = '250|1';
 	/**
 	 * 3 flats
 	 */
-	const CMinor = '251|1';
+	const string CMinor = '251|1';
 	/**
 	 * 4 flats
 	 */
-	const FMinor = '252|1';
+	const string FMinor = '252|1';
 	/**
 	 * 5 flats
 	 */
-	const BFlatMinor = '253|1';
+	const string BFlatMinor = '253|1';
 	/**
 	 * 6 flats
 	 */
-	const EFlatMinor = '254|1';
+	const string EFlatMinor = '254|1';
 	/**
 	 * 7 flats
 	 */
-	const AFlatMinor = '255|1';
+	const string AFlatMinor = '255|1';
 
 	private static array $keyMap = array(
 		self::CMajor => 'C Major',
@@ -153,6 +157,10 @@ final class Key {
 		self::BMajor => 'B Major',
 		self::FSharpMajor => 'F# Major',
 		self::CSharpMajor => 'C# Major',
+		self::GSharpMajor => 'G# Major',
+		self::DSharpMajor => 'D# Major',
+		self::ASharpMajor => 'A# Major',
+		self::ESharpMajor => 'E# Major',
 
 		self::FMajor => 'F Major',
 		self::BFlatMajor => 'Bb Major',
@@ -189,10 +197,11 @@ final class Key {
 	 * @throws InvalidArgumentException
 	 */
 	public static function getKeySignature(int $accidentals, int $mode): string {
-		if (!isset(self::$keyMap[$accidentals . '|' . $mode])) {
-			throw new \InvalidArgumentException('Invalid key signature');
+		$key = $accidentals . '|' . $mode;
+		if (!isset(self::$keyMap[$key])) {
+			throw new InvalidArgumentException("Invalid key signature: \"{$key}\" not found in map");
 		}
 
-		return self::$keyMap[$accidentals . '|' . $mode];
+		return self::$keyMap[$key];
 	}
 }

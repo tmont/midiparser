@@ -17,49 +17,49 @@ namespace Tmont\Midi\Event;
  * @todo       Finish documentation
  */
 final class MetaEventType {
-	const SEQUENCE_NUMBER = 0x00;
+	const int SEQUENCE_NUMBER = 0x00;
 	/**
 	 * Adds generic text content to a track
 	 */
-	const TEXT_EVENT = 0x01;
+	const int TEXT_EVENT = 0x01;
 	/**
 	 * Adds a copyright notice to a track; should be in the
 	 * first track chunk
 	 */
-	const COPYRIGHT_NOTICE = 0x02;
+	const int COPYRIGHT_NOTICE = 0x02;
 	/**
 	 * Name of the track
 	 */
-	const TRACK_NAME = 0x03;
-	const INSTRUMENT_NAME = 0x04;
-	const LYRICS = 0x05;
-	const MARKER = 0x06;
-	const CUE_POINT = 0x07;
-	const DEVICE_NAME = 0x09;
+	const int TRACK_NAME = 0x03;
+	const int INSTRUMENT_NAME = 0x04;
+	const int LYRICS = 0x05;
+	const int MARKER = 0x06;
+	const int CUE_POINT = 0x07;
+	const int DEVICE_NAME = 0x09;
 	/**
 	 * Signifies the end of the track; should always be the
 	 * last event of each track
 	 */
-	const END_OF_TRACK = 0x2F;
-	const CHANNEL_PREFIX = 0x20;
+	const int END_OF_TRACK = 0x2F;
+	const int CHANNEL_PREFIX = 0x20;
 	/**
 	 * Sets the tempo
 	 */
-	const SET_TEMPO = 0x51;
-	const SMPTE_OFFSET = 0x54;
+	const int SET_TEMPO = 0x51;
+	const int SMPTE_OFFSET = 0x54;
 	/**
 	 * Sets the time signature
 	 */
-	const TIME_SIGNATURE = 0x58;
+	const int TIME_SIGNATURE = 0x58;
 	/**
 	 * Sets the key signature
 	 */
-	const KEY_SIGNATURE = 0x59;
+	const int KEY_SIGNATURE = 0x59;
 	/**
 	 * Sequencer specific events
 	 */
-	const SEQUENCER_SPECIFIC = 0x7F;
-	const UNKNOWN = -1;
+	const int SEQUENCER_SPECIFIC = 0x7F;
+	const int UNKNOWN = -1;
 
 	private static array $eventNameMap = array(
 		0x00 => 'Sequence Number',
@@ -94,5 +94,3 @@ final class MetaEventType {
 		return self::$eventNameMap[$eventType];
 	}
 }
-
-?>

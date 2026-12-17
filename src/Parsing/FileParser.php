@@ -161,9 +161,9 @@ class FileParser extends Parser {
 			case ParseState::EOF:
 				//the pointer is not beyond the buffer length at this point
 				//one more should push it over the edge
-				$this->file->fgetc();
+				$c = $this->file->fgetc();
 				if (!$this->file->eof()) {
-					throw new ParseException('Expected EOF');
+					throw new ParseException('Expected EOF: got byte "' . ord($c) . '"');
 				}
 				break;
 			default:

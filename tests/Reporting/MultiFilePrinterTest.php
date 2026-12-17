@@ -70,7 +70,7 @@ class MultiFilePrinterTest extends TestCase {
 			->onlyMethods([ 'createFileObject' ])
 			->setConstructorArgs([ $formatter, $parser ])
 			->getMock();
-		$printer->expects($this->exactly(3))
+		$printer->expects($this->exactly(2))
 			->method('createFileObject')
 			->willReturn($file);
 
