@@ -41,6 +41,7 @@ if (!isset($options['i'], $options['o'])) {
 $start = hrtime(true);
 
 $parser = new FileParser();
+$parser->setThrowOnExpectedEOF(false);
 $input = $options['i'];
 echo "loading {$input}" . PHP_EOL;
 $parser->load($input);

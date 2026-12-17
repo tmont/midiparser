@@ -214,7 +214,8 @@ class FileParserTest extends TestCase {
 			->onlyMethods(['fgetc', 'eof'])
 			->getMock();
 		$file->expects($this->once())
-			->method('fgetc');
+			->method('fgetc')
+			->willReturn('x');
 		$file->expects($this->once())
 			->method('eof')
 			->willReturn(false);
@@ -227,8 +228,30 @@ class FileParserTest extends TestCase {
 		$this->obj->setFile($file);
 
 		$this->expectException(ParseException::class);
-		$this->expectExceptionMessageIs('Expected EOF: got byte "0x0"');
+		$this->expectExceptionMessageIs('Expected EOF: got byte "0x78"');
 		$this->obj->parse();
+	}
+
+	public function testParseDoesNotThrowForDataPastEOF() {
+		$file = $this->getMockBuilder(SplTempFileObject::class)
+			->onlyMethods([ 'fgetc', 'eof' ])
+			->getMock();
+		$file->expects($this->once())
+			->method('fgetc')
+			->willReturn('x');
+		$file->expects($this->once())
+			->method('eof')
+			->willReturn(false);
+
+		$this->obj = $this->createPartialMock(FileParser::class, array('getState'));
+		$this->obj->expects($this->once())
+			->method('getState')
+			->willReturn(ParseState::EOF);
+
+		$this->obj->setFile($file);
+		$this->obj->setThrowOnExpectedEOF(false);
+
+		$this->assertNull($this->obj->parse());
 	}
 
 	public function testParseWithInvalidState() {

@@ -33,6 +33,8 @@ class FileParser extends Parser {
 	 */
 	private int $tracksExpected;
 
+	private bool $throwOnExpectedEOF = true;
+
 	/**
 	 * The parse state is initialized to <code>ParseState::FILE_HEADER</code>
 	 *
@@ -82,6 +84,10 @@ class FileParser extends Parser {
 	 */
 	protected function getRawFileHeader(): string {
 		return $this->read(FileHeader::LENGTH, true);
+	}
+
+	public function setThrowOnExpectedEOF(bool $throw): void {
+		$this->throwOnExpectedEOF = $throw;
 	}
 
 	/**
@@ -162,8 +168,8 @@ class FileParser extends Parser {
 				//the pointer is not beyond the buffer length at this point
 				//one more should push it over the edge
 				$c = $this->file->fgetc();
-				if (!$this->file->eof()) {
-					throw new ParseException('Expected EOF: got byte "' . ord($c) . '"');
+				if (!$this->file->eof() && $this->throwOnExpectedEOF) {
+					throw new ParseException('Expected EOF: got byte "0x' . dechex(ord($c)) . '"');
 				}
 				break;
 			default:
