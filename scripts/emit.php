@@ -405,7 +405,7 @@ $harp = new Track()
 	->appendEvent(new TrackNameEvent('Harp'))
 	->appendEvent(new InstrumentNameEvent('Harp'))
 	->appendEvent(new ProgramChangeEvent($harpChannel, Instrument::OrchestraHarp))
-	->appendEvent(new ControllerEvent($harpChannel, Controller::MAIN_VOLUME, 75));
+	->appendEvent(new ControllerEvent($harpChannel, Controller::MAIN_VOLUME, 50));
 
 $harpNote = function (int $note, int $length = 0) use ($harp, $velocity, $harpChannel, $timer) {
 	$length = $length ?: $timer->thirtySecondNote();
