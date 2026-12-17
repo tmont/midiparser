@@ -10,7 +10,6 @@
 		document.getElementById('track-selector').addEventListener('change', (e) => {
 			const trackNum = e.target.value;
 			const trackOffset = stats.trackStats[trackNum].offset;
-			console.log(`track ${trackNum} offset: ${trackOffset}`);
 
 			if (!isMultiFile) {
 				scrollTo(`track-${trackNum}`);
