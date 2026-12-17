@@ -227,7 +227,7 @@ class FileParserTest extends TestCase {
 		$this->obj->setFile($file);
 
 		$this->expectException(ParseException::class);
-		$this->expectExceptionMessageIs('Expected EOF: got byte "0"');
+		$this->expectExceptionMessageIs('Expected EOF: got byte "0x0"');
 		$this->obj->parse();
 	}
 

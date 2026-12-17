@@ -373,7 +373,8 @@ final class Controller {
 	 */
 	public static function getControllerName(int $controller): string {
 		if (!isset(self::$controllerMap[$controller])) {
-			throw new InvalidArgumentException("Invalid controller \"{$controller}\"");
+			$ctrl = dechex($controller);
+			throw new InvalidArgumentException("Invalid controller \"0x{$ctrl}\"");
 		}
 
 		return self::$controllerMap[$controller];
